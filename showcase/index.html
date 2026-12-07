@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Storefronts — seven food &amp; drink websites</title>
-<meta name="description" content="Burgers, butter cookies, gelato, wrapped cones, oat milk, poke bowls and smoothies. Seven hand-built brand websites, each on its own shareable link.">
+<title>Storefronts — website ideas for restaurants, cafes and ice cream shops</title>
+<meta name="description" content="See what your food business could look like online. Seven example websites for burger places, bakeries, gelato and ice cream shops, poke bars and juice brands.">
 <!--SHARE-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -57,7 +57,7 @@
   .kicker { margin: 0 0 22px; font-size: 14px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
   .hero h1 {
     margin: 0;
-    max-width: 15ch;
+    max-width: 18ch;
     font: 800 clamp(44px, 7.6vw, 108px)/.95 var(--display);
     letter-spacing: -.028em;
   }
@@ -124,6 +124,26 @@
   .btn-ghost:hover { background: var(--ink); color: var(--paper); transform: translateY(-1px); }
   .btn-ghost.is-done { background: var(--brand, var(--ink)); border-color: var(--brand, var(--ink)); color: #fff; }
 
+  /* ---------- what you get ---------- */
+  .why { padding: clamp(72px, 10vw, 128px) 0; border-top: 1px solid var(--line); }
+  .why h2, .cta h2 { margin: 0; max-width: 18ch; font: 800 clamp(36px, 4.6vw, 64px)/1 var(--display); letter-spacing: -.028em; }
+  .why-list { list-style: none; margin: clamp(36px, 5vw, 56px) 0 0; padding: 0; display: grid; gap: 32px clamp(20px, 2.6vw, 36px); grid-template-columns: 1fr; }
+  @media (min-width: 720px) { .why-list { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1100px) { .why-list { grid-template-columns: repeat(3, 1fr); } }
+  .why-list li { border-top: 2px solid var(--ink); padding-top: 18px; }
+  .why-list h3 { margin: 0; font: 700 22px/1.2 var(--display); letter-spacing: -.01em; }
+  .why-list p { margin: 10px 0 0; color: var(--ink-2); max-width: 40ch; }
+
+  /* ---------- call to action ---------- */
+  .cta { background: var(--ink); color: var(--paper); padding: clamp(72px, 10vw, 128px) 0; }
+  .cta p { margin: 22px 0 0; max-width: 52ch; color: rgba(244, 239, 230, .72); font-size: clamp(17px, 1.6vw, 20px); }
+  .cta-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
+  .btn-light { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+  .btn-light:hover { background: #fff; transform: translateY(-1px); }
+  .btn-outline-light { background: transparent; color: var(--paper); border-color: rgba(244, 239, 230, .5); }
+  .btn-outline-light:hover { border-color: var(--paper); transform: translateY(-1px); }
+  .cta .btn.is-done { background: #fff; color: var(--ink); }
+
   /* ---------- footer ---------- */
   .foot { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--ink-2); font-size: 14px; }
   .foot .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
@@ -149,14 +169,14 @@
 </style>
 </head>
 <body>
-<a class="skip" href="#work">Skip to the websites</a>
+<a class="skip" href="#work">Skip to the examples</a>
 
 <header class="top">
   <div class="wrap">
     <a class="mark" href="/"><img src="/favicon.svg" alt="" width="30" height="30">Storefronts</a>
     <div class="top-meta">
-      <span class="count"><!--COUNT--> websites</span>
-      <button class="btn btn-ghost" type="button" data-share="/" data-title="Storefronts — seven food &amp; drink websites">Share this page</button>
+      <span class="count"><!--COUNT--> example websites</span>
+      <button class="btn btn-ghost" type="button" data-share="/" data-title="Storefronts — website ideas for restaurants, cafes and ice cream shops">Share this page</button>
     </div>
   </div>
 </header>
@@ -164,28 +184,52 @@
 <main>
   <section class="hero">
     <div class="wrap">
-      <p class="kicker enter" style="--d:0">Food &amp; drink · <!--COUNT--> brand websites</p>
-      <h1 class="enter" style="--d:1">Seven food brands, each with a website of its own.</h1>
-      <p class="hero-sub enter" style="--d:2">Smash burgers, butter cookies, gelato, wrapped cones, oat milk, poke bowls and smoothies. Every site opens on its own link and shows its own preview when you send it.</p>
-      <ul class="index enter" style="--d:3" aria-label="Jump to a website">
+      <p class="kicker enter" style="--d:0">Website ideas for food &amp; drink businesses</p>
+      <h1 class="enter" style="--d:1">See what your shop's website could look like.</h1>
+      <p class="hero-sub enter" style="--d:2">Seven example websites for burger places, bakeries, gelato and ice cream shops, poke bars and juice brands. Open one on your phone, tap around, and picture your own menu, photos and colours in its place.</p>
+      <ul class="index enter" style="--d:3" aria-label="Jump to an example">
         <!--INDEX-->
       </ul>
     </div>
   </section>
 
-  <section class="work" id="work" aria-label="All websites">
+  <section class="work" id="work" aria-label="Example websites">
     <div class="wrap">
       <ul class="grid">
         <!--CARDS-->
       </ul>
     </div>
   </section>
+
+  <section class="why" aria-labelledby="why-title">
+    <div class="wrap">
+      <h2 id="why-title">What every website here comes with.</h2>
+      <ul class="why-list">
+        <li><h3>Made for phones first</h3><p>Most of your customers find you on their phone. Every page is built to look and work best there, then scales up to laptops.</p></li>
+        <li><h3>Looks great when shared</h3><p>Send your link on WhatsApp, Instagram or Facebook and it shows your photo, name and a short line, not a bare web address.</p></li>
+        <li><h3>Your brand, not a template</h3><p>Your own colours, fonts, photos and menu. Each design is built around the food, so no two shops look the same.</p></li>
+        <li><h3>Menus, flavours and offers</h3><p>Show your full menu, seasonal flavours, combo deals and prices, and change them whenever you need to.</p></li>
+        <li><h3>Orders and enquiries</h3><p>Order buttons, a cart, a build-your-own bowl or a simple contact button. Whatever gets customers from looking to buying.</p></li>
+        <li><h3>Fast and online for good</h3><p>Pages load quickly, run on secure hosting, and can run on your own web address.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="cta" aria-labelledby="cta-title">
+    <div class="wrap">
+      <h2 id="cta-title">Want one like this for your business?</h2>
+      <p>Pick the example closest to your shop, or mix ideas from a few. Send us your menu, photos and logo, and we'll build it around your food.</p>
+      <div class="cta-actions">
+          <!--CONTACT-->
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer class="foot">
   <div class="wrap">
-    <span>© <!--YEAR--> Storefronts</span>
-    <span>Hand-built with HTML, CSS and JavaScript</span>
+    <span>© <!--YEAR--> Storefronts · Website design for food &amp; drink businesses</span>
+    <span>These are design examples. Names, products and prices on them are for demonstration only.</span>
   </div>
 </footer>
 

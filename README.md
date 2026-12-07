@@ -1,6 +1,8 @@
 # Storefronts
 
-Seven food & drink websites and one showcase page, deployed together as **one** Vercel project.
+A showcase of seven example websites for food & drink businesses (restaurants, bakeries, ice cream shops, juice bars), deployed together as **one** Vercel project.
+
+To show contact buttons on the showcase, add your email and/or WhatsApp number to `showcase.contact` in `sites.config.mjs`.
 
 | Link | Folder | Site |
 |---|---|---|

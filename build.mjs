@@ -133,8 +133,8 @@ function card(site, i) {
   const eager = i < 3;
   return `
       <li class="card" id="${site.slug}" style="--brand:${esc(site.color)}">
-        <a class="card-shot" href="/${site.slug}/" aria-label="Open ${esc(site.name)}">
-          <img src="/${site.slug}/og.jpg" width="1200" height="630" alt="${esc(site.name)} homepage" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
+        <a class="card-shot" href="/${site.slug}/" aria-label="View the ${esc(site.name)} example">
+          <img src="/${site.slug}/og.jpg" width="1200" height="630" alt="${esc(site.name)} example website homepage" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
         </a>
         <div class="card-body">
           <div class="card-top">
@@ -144,12 +144,21 @@ function card(site, i) {
           <h2 class="card-name"><a href="/${site.slug}/">${esc(site.name)}</a></h2>
           <p class="card-text">${esc(site.description)}</p>
           <div class="card-actions">
-            <a class="btn btn-solid" href="/${site.slug}/">Open site <span aria-hidden="true">↗</span></a>
+            <a class="btn btn-solid" href="/${site.slug}/">View example <span aria-hidden="true">↗</span></a>
             <button class="btn btn-ghost" type="button" data-share="/${site.slug}/" data-title="${esc(site.title)}">Share link</button>
             <span class="card-path">/${site.slug}</span>
           </div>
         </div>
       </li>`;
+}
+
+function contactButtons(contact = {}) {
+  const msg = encodeURIComponent('Hi! I saw your example websites and would like one for my business.');
+  const out = [];
+  if (contact.whatsapp) out.push(`<a class="btn btn-light" href="https://wa.me/${contact.whatsapp.replace(/\D/g, '')}?text=${msg}" target="_blank" rel="noopener">Message on WhatsApp</a>`);
+  if (contact.email) out.push(`<a class="btn btn-outline-light" href="mailto:${esc(contact.email)}?subject=${encodeURIComponent('A website for my business')}&body=${msg}">Send an email</a>`);
+  if (!out.length) out.push(`<button class="btn btn-light" type="button" data-share="/" data-title="${esc(showcase.title)}">Share these examples</button>`);
+  return out.join('\n          ');
 }
 
 async function buildShowcase(built) {
@@ -162,7 +171,7 @@ async function buildShowcase(built) {
     description: showcase.description,
     siteName: showcase.name,
     color: showcase.themeColor,
-    imageAlt: `${showcase.name}: previews of ${built.length} websites`,
+    imageAlt: `${showcase.name}: ${built.length} example websites for food and drink businesses`,
   })
     .replaceAll('href="favicon', 'href="/favicon')
     .replaceAll('href="apple-touch', 'href="/apple-touch')
@@ -181,6 +190,7 @@ async function buildShowcase(built) {
           .map((s) => `<li><a href="#${s.slug}"><img src="/${s.slug}/favicon.svg" width="26" height="26" alt="">${esc(s.name)}</a></li>`)
           .join('\n        '),
       )
+      .replace('<!--CONTACT-->', contactButtons(showcase.contact))
       .replaceAll('<!--COUNT-->', String(built.length))
       .replaceAll('<!--YEAR-->', String(new Date().getFullYear()));
     await writeFile(p, html);
@@ -219,6 +229,7 @@ async function main() {
 
   console.log(`Built ${built.length} sites + showcase into dist/`);
   console.log(SITE_URL ? `Share links use ${SITE_URL}` : 'No SITE_URL set: share tags use relative links (fine for local preview).');
+  if (!showcase.contact?.email && !showcase.contact?.whatsapp) console.log('Tip: add your email or WhatsApp to showcase.contact in sites.config.mjs to show contact buttons.');
   for (const s of built) console.log(`  ${s.url.padEnd(SITE_URL.length + 16)} ← ${s.dir}/`);
 }
 

@@ -8,10 +8,16 @@
 
 export const showcase = {
   name: 'Storefronts',
-  title: 'Storefronts — seven food & drink websites',
+  title: 'Storefronts — website ideas for restaurants, cafes and ice cream shops',
   description:
-    'Burgers, butter cookies, gelato, wrapped cones, oat milk, poke bowls and smoothies. Seven hand-built brand websites, each on its own shareable link.',
+    'See what your food business could look like online. Seven example websites for burger places, bakeries, gelato and ice cream shops, poke bars and juice brands.',
   themeColor: '#f4efe6',
+  // How owners reach you. Leave a field empty to hide its button.
+  // whatsapp: country code + number, digits only, e.g. '919876543210'
+  contact: {
+    email: '',
+    whatsapp: '',
+  },
 };
 
 export const sites = [
@@ -19,9 +25,9 @@ export const sites = [
     slug: 'crav',
     dir: 'Burger',
     name: 'CRAV',
-    category: 'Smash burger restaurant',
+    category: 'For burger restaurants',
     description:
-      'Smashed burgers with peel-off stickers, a burger with eyes and a paper plane that flies a world tour as you scroll.',
+      'A loud, fun homepage that makes people hungry: big food on the first screen, your story, your locations and an Order now button that is always in reach.',
     shareDescription:
       'Artisan smashed burgers, fresh ingredients and bold flavour. Est. 1997, Navarra.',
     color: '#f91814',
@@ -33,9 +39,9 @@ export const sites = [
     slug: 'butterly',
     dir: 'Cookie-1',
     name: 'Butterly',
-    category: 'Butter cookie shop',
+    category: 'For bakeries & sweet shops',
     description:
-      'Small-batch butter cookies in an embossed cobalt tin that you can spin in 3D before you pick a size.',
+      'Sell online straight from the homepage. Customers spin your product in 3D, pick a size and quantity, and add it to the cart.',
     shareDescription:
       'Golden, buttery cookies slow baked in small batches, in an embossed cobalt tin.',
     color: '#1F5FE0',
@@ -45,9 +51,9 @@ export const sites = [
     slug: 'gelato-lab',
     dir: 'Ice-cream-1',
     name: 'Gelato Lab',
-    category: 'Artisan gelato parlour',
+    category: 'For gelato & dessert parlours',
     description:
-      'Five gelato bowls on a marble lazy-susan. Turn it to bring the next flavour to the front.',
+      'Your flavours served like a tasting counter: each one turns to the front, so visitors browse the whole menu in seconds.',
     shareDescription: 'Artisan gelato: five flavours on a marble lazy-susan.',
     color: '#8a4b4b',
     background: '#c49a9a',
@@ -56,9 +62,9 @@ export const sites = [
     slug: 'melto',
     dir: 'Ice-cream-2',
     name: 'Melto',
-    category: 'Wrapped ice cream cones',
+    category: 'For ice cream shops & brands',
     description:
-      'Five frozen flavours in a crisp wrapped cone, from mango sticky rice to black sesame, with a build-your-3-pack deal.',
+      'Show off every flavour in one line-up, then let people build a 3-pack deal. Made to turn browsing into orders.',
     shareDescription: 'Five frozen flavours in a crisp wrapped cone. Slow churned, fast frozen.',
     color: '#1c1c1e',
     background: '#f4c27a',
@@ -67,9 +73,9 @@ export const sites = [
     slug: 'moo-moo',
     dir: 'Milk-1',
     name: 'Moo-Moo',
-    category: 'Oat milk brand',
+    category: 'For drink & dairy brands',
     description:
-      'A sunny oat milk with hand-drawn fields, a carton for every flavour and a story wheel that turns as you scroll.',
+      'A warm, friendly brand page with a product for every flavour and a short story about what makes yours different.',
     shareDescription:
       'Creamy oat milk, no cows involved. Whole oats, no added sugar, foams like a dream.',
     color: '#1f2a3a',
@@ -79,9 +85,9 @@ export const sites = [
     slug: 'poke-pal',
     dir: 'Restaurant-1',
     name: 'Poke Pal',
-    category: 'Poke bowl ordering',
+    category: 'For poke, salad & bowl bars',
     description:
-      'Build your own poke bowl on a steel counter: grab rice, add toppings, drizzle a sauce and check out.',
+      'Customers build their own bowl right on the page: base, toppings, sauce and a side, with the price adding up as they go.',
     shareDescription:
       'Fresh bowls, better days. Build your poke bowl, sauce it up and grab a side.',
     color: '#17666a',
@@ -91,9 +97,9 @@ export const sites = [
     slug: 'blendy',
     dir: 'Smoothie-1',
     name: 'Blendy',
-    category: 'Real fruit smoothies',
+    category: 'For juice bars & smoothie shops',
     description:
-      'One bottle per flavour, Berry, Kiwi, Banana and Strawberry, with the fruit flying around it.',
+      'Bright and fresh: one screen per flavour, with real fruit floating around the bottle. Swap in your own drinks and colours.',
     shareDescription: 'Real fruit smoothies: Berry, Kiwi, Banana and Strawberry. No added sugar.',
     color: '#d6577a',
     background: '#f2afc0',
