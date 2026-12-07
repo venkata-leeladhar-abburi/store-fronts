@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "butterly", "runtimeExecutable": "python3", "runtimeArgs": ["-m", "http.server", "5243", "--bind", "127.0.0.1"], "port": 5243 }
+  ]
+}

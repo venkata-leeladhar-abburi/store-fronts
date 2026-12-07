@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Poke Pal — Build Your Bowl</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Courier+Prime:wght@400;700&family=Fredoka:wght@400;500;600;700&family=Lilita+One&display=swap" rel="stylesheet">
+<style>
+:root{
+  --coral:#f2766a;--coral-d:#e05d50;--coral-l:#ffe2dc;--teal:#0d6a6e;--teal-d:#0a5155;--teal-l:#d5efec;--cream:#fff8f0;--ink:#0f3b3e;
+  --u:calc(min(100vw,177.78vh)/100);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+/* 1rem = 1u (1% of the contained 16:9 scene) */
+html{font-size:var(--u)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+html,body,*{cursor:none!important}
+body{font-family:Fredoka,system-ui,sans-serif;color:var(--ink);background:#8e979a;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-font-smoothing:antialiased}
+input,select{user-select:text;-webkit-user-select:text}
+button{font-family:inherit;border:0;background:none;color:inherit}
+
+#counter{position:fixed;inset:-2%;background-position:center;background-size:cover;background-repeat:no-repeat}
+#scene{position:fixed;inset:0;margin:auto;width:100rem;height:56.25rem}
+
+/* ---------- nav band ---------- */
+#band{position:fixed;left:0;right:0;top:calc((100vh - 56.25rem)/2);height:3.1rem;background:var(--coral);z-index:40;display:flex;align-items:center;justify-content:flex-start;padding-left:calc((100vw - 100rem)/2 + 2.2rem)}
+#band::after{content:"";position:absolute;left:0;right:0;top:100%;height:.7rem;background:radial-gradient(circle at 50% 0,var(--coral) .35rem,transparent calc(.35rem + .5px)) 0 0/.7rem .7rem repeat-x}
+#band nav{display:flex;gap:2.4rem}
+#band a{position:relative;color:var(--teal-d);font-weight:600;font-size:.95rem;text-decoration:none}
+#band a::after{content:"";position:absolute;left:0;right:0;bottom:-.25rem;height:.16rem;border-radius:9px;background:var(--teal-d);transform:scaleX(0);transition:transform .25s ease}
+#band a:hover::after{transform:scaleX(1)}
+#how{position:absolute;right:calc((100vw - 100rem)/2 + 2.2rem);top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:.5rem;color:var(--teal-d);font-weight:600;font-size:.95rem}
+#how .q{width:1.45rem;height:1.45rem;border-radius:50%;border:.15rem solid var(--teal-d);display:grid;place-items:center;font-size:.85rem;font-weight:700}
+#pop{position:absolute;top:calc(100% + 1.2rem);right:0;width:19rem;background:var(--cream);border-radius:1rem;padding:1.2rem 1.3rem;box-shadow:0 14px 30px rgba(0,0,0,.3);opacity:0;transform:translateY(-.5rem) scale(.96);transform-origin:90% 0;pointer-events:none;transition:opacity .2s,transform .35s var(--spring)}
+#pop.show{opacity:1;transform:none;pointer-events:auto}
+#pop ol{list-style:none;display:grid;gap:.7rem}
+#pop li{display:flex;align-items:center;gap:.7rem;font-weight:500;font-size:.9rem;color:var(--ink)}
+#pop li span{flex:none;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.85rem}
+
+/* ---------- logo + stickers ---------- */
+#logo{position:absolute;left:2.2rem;top:4.6rem;display:flex;align-items:center;gap:1rem;z-index:5}
+#logo .lw{font-family:'Lilita One',sans-serif;font-size:3.9rem;line-height:.82;-webkit-text-stroke:.16rem #fff;paint-order:stroke fill;text-shadow:0 .18rem .25rem rgba(0,0,0,.28)}
+#logo .lw span{display:block}
+#logo .lw span:first-child{color:var(--teal)}
+#logo .lw span:last-child{color:var(--coral)}
+#logo .tl{font-family:'Caveat Brush',cursive;font-size:1.8rem;line-height:1;color:var(--coral);transform:rotate(-5deg);text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.stk{font-family:'Caveat Brush',cursive;white-space:nowrap;box-shadow:0 6px 12px rgba(0,0,0,.28)}
+.stk.teal{background:var(--teal);color:var(--cream);font-size:1.6rem;padding:.25rem 1rem;border-radius:.6rem;border:.18rem solid #fff;transform:rotate(3deg)}
+.stk.brush{background:var(--coral);color:#fff;font-size:1.7rem;padding:.2rem 1.3rem .3rem;border-radius:46% 54% 42% 58% / 62% 44% 56% 38%;transform:rotate(-3deg)}
+.stk.pal{background:var(--coral);color:#fff;font-size:1.7rem;padding:.2rem 1rem;border-radius:.7rem;border:.18rem solid #fff;transform:rotate(-6deg)}
+
+/* ---------- intro ---------- */
+#introBox{position:absolute;left:32.5rem;top:16.4rem;width:38rem;height:30rem;z-index:6;transition:transform .7s var(--spring),opacity .45s ease}
+#introBox .lift{position:absolute;inset:0;transition:transform .35s var(--spring)}
+#introBox:hover .lift{transform:translateY(-.6rem) rotate(-1deg)}
+#copy{position:absolute;left:7rem;top:17rem;width:23rem;transition:transform .6s ease,opacity .4s ease}
+#copy h1{font-family:'Lilita One',sans-serif;font-weight:400;font-size:3.6rem;line-height:.98;color:var(--teal);-webkit-text-stroke:.1rem #fff;paint-order:stroke fill}
+#copy p{margin-top:1rem;font-size:1.05rem;font-weight:500;line-height:1.4;max-width:19rem;color:var(--ink)}
+#openBtn{position:absolute;left:50%;top:46rem;transform:translateX(-50%);background:var(--teal);color:var(--cream);font-weight:600;font-size:1.05rem;padding:.85rem 2rem;border-radius:999px;box-shadow:0 8px 18px rgba(0,0,0,.3);transition:opacity .35s,transform .35s var(--spring);z-index:7;white-space:nowrap}
+#openBtn:hover{transform:translateX(-50%) translateY(-3px)}
+body.open #introBox{transform:translateY(-4rem) rotate(-4deg);opacity:0;pointer-events:none}
+body.open #copy{transform:translateX(-6rem);opacity:0;pointer-events:none}
+body.open #openBtn{opacity:0;pointer-events:none}
+
+/* ---------- builder items ---------- */
+.bi{position:absolute;opacity:0;transform:translateY(30px) scale(.8);transition:opacity .35s ease,transform .7s var(--spring);transition-delay:calc(var(--i,0)*50ms);pointer-events:none}
+body.open .bi{opacity:1;transform:none;pointer-events:auto}
+.lift{position:absolute;inset:0;transition:transform .3s var(--spring),opacity .3s ease}
+.spr{position:absolute;left:0;top:0;display:block;background-repeat:no-repeat;filter:drop-shadow(0 10px 10px rgba(0,0,0,.35))}
+.pan:hover .lift{transform:translateY(-5px) scale(1.03)}
+.bottle:hover .lift{transform:translateY(-6px) rotate(-3deg)}
+.side:hover .lift{transform:translateY(-5px) scale(1.03)}
+body.holding .pan:hover .lift,body.holding .bottle:hover .lift,body.holding .side:hover .lift{transform:none}
+.bottle.away .lift{opacity:0;transform:scale(.9)}
+.side.dim .lift{opacity:.35}
+.tag{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.35rem;border-radius:999px;font-weight:600;font-size:.72rem;white-space:nowrap;box-shadow:0 3px 6px rgba(0,0,0,.25);transition:background .3s,color .3s;z-index:2}
+.tag b{font-weight:500;opacity:.9}
+.tag.t{background:var(--teal);color:#fff;padding:.18rem .65rem .18rem .18rem;bottom:.1rem}
+.tag.t i{font-style:normal;width:1.25rem;height:1.25rem;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:.75rem}
+.tag.t.used{background:var(--coral)}
+.tag.c{background:var(--cream);color:var(--teal-d);padding:.25rem .7rem;top:calc(100% + .2rem)}
+.tag.c.used{background:var(--teal);color:var(--cream)}
+.side .tag.t{padding:.25rem .7rem;bottom:-.3rem}
+
+/* box + bowl */
+#box{left:29.5rem;top:22.4rem;width:42rem;height:28rem}
+#boxLay{position:absolute;left:0;top:0}
+#bowlWrap{position:absolute;transform-origin:50% 80%;transition:filter .2s}
+#bowlWrap.glow{filter:drop-shadow(0 0 .5rem rgba(242,118,106,.95)) drop-shadow(0 0 1.1rem rgba(242,118,106,.8))}
+#bowlWrap.squash{animation:squash .55s ease-out}
+@keyframes squash{0%{transform:none}30%{transform:scale(1.06,.92)}62%{transform:scale(.97,1.04)}100%{transform:none}}
+#bowlR{opacity:0;transition:opacity .45s ease}
+#piles{position:absolute;inset:0;z-index:2}
+#sauce{position:absolute;left:0;top:0;width:100%;height:100%;z-index:3;pointer-events:none}
+#garnish{position:absolute;inset:0;z-index:4;pointer-events:none}
+.pile{position:absolute;transform:translate(-50%,-50%)}
+.pin{position:absolute;inset:0;transform-origin:50% 75%}
+.pin.drop{animation:drop .5s ease-out both}
+@keyframes drop{0%{transform:translateY(-40%) scale(1.25);opacity:0}55%{transform:scale(1.08,.9);opacity:1}80%{transform:scale(.98,1.03)}100%{transform:none}}
+.gp{position:absolute;transform:translate(-50%,-50%) rotate(var(--r))}
+.gp.s{width:.34rem;height:.17rem;border-radius:50%;background:#f7ecd4;box-shadow:0 .05rem .06rem rgba(0,0,0,.4)}
+.gp.n{width:1rem;height:.2rem;border-radius:.05rem;background:#16201b;box-shadow:0 .05rem .06rem rgba(0,0,0,.4)}
+.gp.c{width:.46rem;height:.46rem;border-radius:50%;background:#c3e293;border:.11rem solid #4e9a33;box-shadow:0 .05rem .06rem rgba(0,0,0,.35)}
+.gp.fall{animation:fall .7s cubic-bezier(.35,.1,.45,1) both;animation-delay:var(--d)}
+@keyframes fall{0%{transform:translate(-50%,-50%) translateY(-24rem) rotate(calc(var(--r) - 140deg));opacity:0}12%{opacity:1}78%{transform:translate(-50%,-50%) translateY(.25rem) rotate(var(--r))}100%{transform:translate(-50%,-50%) rotate(var(--r));opacity:1}}
+#sideSpot{position:absolute}
+#menuCard{position:absolute;left:50%;top:50%;width:9.4rem;margin:-3.1rem 0 0 -4.7rem;background:var(--cream);border-radius:.6rem;padding:.7rem .6rem .8rem;text-align:center;font-family:'Caveat Brush',cursive;color:var(--coral);box-shadow:0 6px 12px rgba(0,0,0,.25);transform:rotate(-2deg);transition:transform .55s ease-in,opacity .45s ease-in}
+#menuCard b{display:block;font-weight:400;font-size:2rem;line-height:1}
+#menuCard span{display:block;font-size:1.05rem;line-height:1.15;margin-top:.3rem}
+#menuCard.gone{transform:rotate(280deg) scale(0);opacity:0}
+#sidePlaced{position:absolute;inset:0}
+#sidePlaced .sw{position:absolute;inset:0;transform-origin:50% 80%}
+#sidePlaced .sw.bounce{animation:sideIn .6s ease-out both}
+@keyframes sideIn{0%{transform:translateY(-40%) scale(1.2);opacity:0}55%{transform:scale(1.06,.9);opacity:1}78%{transform:scale(.97,1.04)}100%{transform:none}}
+
+/* bottom bar */
+#barW{left:0;right:0;top:51.2rem;display:flex;justify-content:center;z-index:30;pointer-events:none!important}
+#bar{display:flex;align-items:center;gap:.35rem;background:var(--cream);border-radius:999px;padding:.4rem .45rem .4rem .45rem;box-shadow:0 8px 18px rgba(0,0,0,.28);pointer-events:auto}
+body:not(.open) #bar{pointer-events:none}
+.step{display:flex;align-items:center;gap:.45rem;font-weight:600;font-size:.82rem;color:var(--teal-d);padding:.3rem .8rem .3rem .3rem;border-radius:999px;transition:background .3s}
+.step .ring{width:1.55rem;height:1.55rem;border-radius:50%;border:.14rem solid var(--teal);display:grid;place-items:center;font-size:.78rem;font-weight:700;color:var(--teal);transition:background .3s,color .3s}
+.step.cur{background:var(--teal-l)}
+.step.done .ring{background:var(--teal);color:#fff}
+#barTotal{font-family:'Courier Prime',monospace;font-weight:700;font-size:1.3rem;color:var(--ink);padding:0 .9rem;margin-left:.3rem;border-left:.12rem dashed rgba(13,106,110,.35);font-variant-numeric:tabular-nums;min-width:6.4rem;text-align:center}
+#topBtn{background:var(--coral);color:#fff;font-weight:600;font-size:.9rem;padding:.6rem 1.25rem;border-radius:999px;box-shadow:0 3px 0 var(--coral-d);transition:opacity .25s,transform .25s var(--spring)}
+#topBtn:not(:disabled):hover{transform:translateY(-2px)}
+#topBtn:disabled{opacity:.45}
+#undoBtn{font-weight:600;font-size:.82rem;color:var(--teal-d);text-decoration:underline;text-underline-offset:.2rem;padding:0 .8rem 0 .5rem;transition:opacity .2s}
+#undoBtn:disabled{opacity:.45}
+
+/* toast */
+#toast{position:absolute;left:50%;top:47.4rem;transform:translateX(-50%) translateY(.6rem) scale(.6);opacity:0;background:var(--teal);color:var(--cream);font-weight:600;font-size:.9rem;padding:.5rem 1.3rem;border-radius:999px;z-index:70;white-space:nowrap;box-shadow:0 6px 14px rgba(0,0,0,.28);pointer-events:none;transition:transform .45s var(--spring),opacity .25s ease}
+#toast.on{transform:translateX(-50%) scale(1);opacity:1}
+
+/* receipt */
+#receiptWrap{position:absolute;left:2.2rem;top:11rem;width:21rem;z-index:60;filter:drop-shadow(0 12px 14px rgba(0,0,0,.35));transform:translateX(-30rem) rotate(-1.2deg);opacity:0;pointer-events:none;transition:transform .8s var(--spring),opacity .3s ease}
+#receiptWrap.show{transform:rotate(-1.2deg);opacity:1;pointer-events:auto}
+#receipt{--r:.55rem;background:var(--cream);padding:1.5rem 1.6rem 2.3rem;font-family:'Courier Prime',monospace;color:var(--ink);
+  -webkit-mask:radial-gradient(var(--r) at 50% 100%,#0000 98%,#000) 50%/calc(var(--r)*2) 100% repeat-x;
+  mask:radial-gradient(var(--r) at 50% 100%,#0000 98%,#000) 50%/calc(var(--r)*2) 100% repeat-x}
+#receipt .rh{font-family:'Lilita One',sans-serif;font-size:2.4rem;line-height:1;color:var(--teal);text-align:center}
+#receipt .rs{text-align:center;font-weight:700;font-size:.8rem;letter-spacing:.12rem;margin-top:.25rem}
+#receipt .rule{border-top:.12rem dashed rgba(15,59,62,.45);margin:.8rem 0}
+.rl{display:flex;justify-content:space-between;gap:1rem;font-size:.88rem;line-height:1.45}
+.rl.print{animation:print .22s ease-out both}
+@keyframes print{from{opacity:0;transform:translateY(-.35rem)}to{opacity:1;transform:none}}
+#receipt .rt{display:flex;justify-content:space-between;font-weight:700;font-size:1.15rem}
+#rTotal{font-variant-numeric:tabular-nums}
+#receipt .rmode{display:flex;gap:1.2rem;margin:.8rem 0 1rem;font-size:.85rem}
+#receipt .rmode label{display:flex;align-items:center;gap:.35rem}
+#receipt input[type=radio]{accent-color:var(--teal);width:.9rem;height:.9rem}
+.btn-teal{display:block;width:100%;background:var(--teal);color:var(--cream);font-family:Fredoka,sans-serif;font-weight:600;font-size:1rem;padding:.7rem 1rem;border-radius:999px;box-shadow:0 3px 0 var(--teal-d);transition:transform .25s var(--spring)}
+.btn-teal:hover{transform:translateY(-2px)}
+.linkbtn{display:block;margin:.8rem auto 0;font-family:Fredoka,sans-serif;font-weight:600;font-size:.85rem;color:var(--teal-d);text-decoration:underline;text-underline-offset:.2rem}
+
+/* checkout */
+#co{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;background:rgba(15,59,62,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .3s ease}
+#co.show{opacity:1;pointer-events:auto}
+#co .card{width:30rem;background:var(--coral-l);border-radius:1.4rem;padding:2.2rem 2.3rem;box-shadow:0 24px 50px rgba(0,0,0,.35);transform:rotate(-1deg) scale(.7);transition:transform .6s var(--spring)}
+#co.show .card{transform:rotate(-1deg) scale(1)}
+#co h2{font-family:'Lilita One',sans-serif;font-weight:400;font-size:2.7rem;line-height:.95;color:var(--teal)}
+#co label{display:block;margin-top:1rem;font-weight:600;font-size:.85rem;color:var(--teal-d)}
+#co input,#co select{display:block;width:100%;margin-top:.35rem;font-family:Fredoka,sans-serif;font-weight:500;font-size:1rem;color:var(--ink);background:var(--cream);border:.14rem solid var(--teal);border-radius:.7rem;padding:.6rem .8rem;outline:none}
+#co input:focus,#co select:focus{border-color:var(--coral)}
+#co .coTot{display:flex;justify-content:space-between;align-items:baseline;margin:1.2rem 0 1rem;font-family:'Courier Prime',monospace;font-weight:700;font-size:1.2rem}
+#coDone{text-align:center}
+#coDone .tick{width:6rem;height:6rem;border-radius:50%;background:var(--teal);margin:0 auto 1.2rem;display:grid;place-items:center;transform:scale(0);animation:pop .55s var(--spring) forwards}
+#coDone .tick svg{width:3.6rem;height:3.6rem}
+#coDone .tick path{fill:none;stroke:var(--cream);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:44;stroke-dashoffset:44;animation:tick .45s .35s ease-out forwards}
+#coDone .btn-teal{margin-top:1.4rem}
+@keyframes pop{to{transform:scale(1)}}
+@keyframes tick{to{stroke-dashoffset:0}}
+
+/* held + glove */
+#held{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;will-change:transform}
+.hRot{position:absolute;transition:transform .2s ease}
+.hRot .spr,.fly .spr{filter:drop-shadow(0 28px 22px rgba(0,0,0,.42))}
+.fly{position:fixed;left:0;top:0;z-index:9998;pointer-events:none}
+#glove{position:fixed;left:0;top:0;width:58px;height:62px;z-index:10000;pointer-events:none;filter:drop-shadow(0 4px 5px rgba(0,0,0,.35));will-change:transform;transform:translate3d(-200px,-200px,0);transition:opacity .15s}
+#glove svg{position:absolute;inset:0;overflow:visible;display:none}
+#glove[data-s=open] .g-open,#glove[data-s=point] .g-point,#glove[data-s=grab] .g-grab{display:block}
+#glove.hide{opacity:0}
+</style>
+</head>
+<body>
+<div id="counter"></div>
+
+<header id="band">
+  <nav>
+    <a href="#">Menu</a><a href="#">Build Your Poke Bowl</a><a href="#">Bowls</a><a href="#">Sides</a><a href="#">Drinks</a><a href="#">Help</a>
+  </nav>
+  <div id="how">How it works<span class="q">?</span>
+    <div id="pop"><ol>
+      <li><span>1</span>Grab rice, then your toppings.</li>
+      <li><span>2</span>Pick up a bottle and drizzle.</li>
+      <li><span>3</span>Drop in a side, top it off, check out.</li>
+    </ol></div>
+  </div>
+</header>
+
+<main id="scene">
+  <div id="logo"><div class="lw"><span>POKE</span><span>PAL</span></div><div class="tl">Fresh bowls.<br>Better days.</div></div>
+
+  <div id="introBox"><div class="lift"><div class="spr" id="introSpr"></div></div></div>
+  <div id="copy">
+    <h1>Good things come in bowls.</h1>
+    <p>A little rice, a lot of fresh. Build your bowl, sauce it up and grab a side.</p>
+  </div>
+  <button id="openBtn">Open for something fresh ↗</button>
+
+  <div id="box" class="bi">
+    <div id="boxSpr" class="spr"></div>
+    <div id="boxLay">
+      <div id="bowlWrap">
+        <div class="spr" id="bowlE"></div>
+        <div class="spr" id="bowlR"></div>
+        <div id="piles"></div>
+        <canvas id="sauce"></canvas>
+        <div id="garnish"></div>
+      </div>
+      <div id="sideSpot">
+        <div id="menuCard"><b>Poke Bowl</b><span>Fresh ingredients · Big vibes</span></div>
+        <div id="sidePlaced"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bi sticker" style="left:83.6rem;top:4.4rem"><div class="stk teal">Better together.</div></div>
+  <div class="bi sticker" style="left:2rem;top:51.6rem"><div class="stk brush">Make it yours!</div></div>
+  <div class="bi sticker" style="left:86.5rem;top:50.4rem"><div class="stk pal">Poke Pal!</div></div>
+
+  <div id="barW" class="bi">
+    <div id="bar">
+      <div class="step"><span class="ring">1</span>Choose base</div>
+      <div class="step"><span class="ring">2</span>Add proteins</div>
+      <div class="step"><span class="ring">3</span>Pick toppings</div>
+      <div class="step"><span class="ring">4</span>Select sauce</div>
+      <div id="barTotal">$0.00</div>
+      <button id="topBtn" disabled>Top it off ↗</button>
+      <button id="undoBtn" disabled>↺ Undo</button>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <div id="receiptWrap"><div id="receipt">
+    <div class="rh">POKE PAL</div>
+    <div class="rs">ONE VERY GOOD BOWL</div>
+    <div class="rule"></div>
+    <div id="rLines"></div>
+    <div class="rule"></div>
+    <div class="rt"><span>TOTAL</span><span id="rTotal">$0.00</span></div>
+    <div class="rmode">
+      <label><input type="radio" name="mode" value="pickup" checked> Pick up</label>
+      <label><input type="radio" name="mode" value="delivery"> Delivery +$4</label>
+    </div>
+    <button id="coBtn" class="btn-teal">Checkout ↗</button>
+    <button id="backBtn" class="linkbtn">← Back to building</button>
+  </div></div>
+</main>
+
+<div id="co"><div class="card">
+  <div id="coForm">
+    <h2>Good food.<br>Coming your way.</h2>
+    <label>Your name<input id="fName" type="text" autocomplete="off"></label>
+    <label>Phone<input id="fPhone" type="tel" autocomplete="off"></label>
+    <label><span id="fWhereL">Pick up at</span><select id="fWhere"></select></label>
+    <div class="coTot"><span>Total</span><span id="coTotal">$0.00</span></div>
+    <button id="placeBtn" class="btn-teal">Place my order ↗</button>
+  </div>
+  <div id="coDone" hidden>
+    <div class="tick"><svg viewBox="0 0 52 52"><path d="M14 27 L22.5 35.5 L39 18"/></svg></div>
+    <h2>Order #PP-2481</h2>
+    <button id="againBtn" class="btn-teal">Build another bowl</button>
+  </div>
+</div></div>
+
+<div id="held"></div>
+
+<div id="glove" data-s="open">
+  <svg class="g-open" viewBox="0 0 58 62"><g fill="#f2766a" stroke="#a8392f" stroke-width="2.2" stroke-linejoin="round">
+    <rect x="13" y="9" width="8.5" height="24" rx="4.25" transform="rotate(-12 17 31)"/>
+    <rect x="22.5" y="3" width="8.5" height="27" rx="4.25" transform="rotate(-3 26.5 30)"/>
+    <rect x="31.5" y="5" width="8.5" height="26" rx="4.25" transform="rotate(6 35.5 30)"/>
+    <rect x="39.5" y="12" width="8" height="21" rx="4" transform="rotate(16 43.5 31)"/>
+    <rect x="7" y="28" width="8.5" height="18" rx="4.25" transform="rotate(-40 11 44)"/>
+    <path d="M13 30 Q13 25 18 25 L42 25 Q47 25 47 30 L46 44 Q45 52 37 52 L22 52 Q14 52 13.5 44 Z"/>
+    <rect x="17" y="49" width="26" height="11" rx="3" fill="#e05d50"/>
+    <path d="M20 54.5 H40" stroke-width="1.4" fill="none" opacity=".6"/>
+  </g></svg>
+  <svg class="g-point" viewBox="0 0 58 62"><g fill="#f2766a" stroke="#a8392f" stroke-width="2.2" stroke-linejoin="round">
+    <rect x="16.5" y="1" width="9" height="31" rx="4.5"/>
+    <rect x="25" y="19" width="8.5" height="13" rx="4.25"/>
+    <rect x="32.5" y="20" width="8.5" height="12" rx="4.25"/>
+    <rect x="40" y="22" width="7.5" height="11" rx="3.75"/>
+    <path d="M14 30 Q14 26 18 26 L43 26 Q48 26 48 31 L47 44 Q46 52 38 52 L22 52 Q14 52 14 44 Z"/>
+    <rect x="9" y="33" width="20" height="8.5" rx="4.25" transform="rotate(-18 19 37)"/>
+    <rect x="17" y="49" width="26" height="11" rx="3" fill="#e05d50"/>
+    <path d="M20 54.5 H40" stroke-width="1.4" fill="none" opacity=".6"/>
+  </g></svg>
+  <svg class="g-grab" viewBox="0 0 58 62"><g fill="#f2766a" stroke="#a8392f" stroke-width="2.2" stroke-linejoin="round">
+    <rect x="14.5" y="14" width="8.5" height="16" rx="4.25"/>
+    <rect x="22.5" y="12.5" width="8.5" height="17" rx="4.25"/>
+    <rect x="30.5" y="13" width="8.5" height="17" rx="4.25"/>
+    <rect x="38.5" y="15" width="8" height="15" rx="4"/>
+    <path d="M13 26 Q13 22 17 22 L44 22 Q48 22 48 27 L47 42 Q46 50 38 50 L22 50 Q13 50 13 42 Z"/>
+    <rect x="12" y="29" width="22" height="9" rx="4.5" transform="rotate(-8 23 33)"/>
+    <rect x="17" y="47" width="26" height="11" rx="3" fill="#e05d50"/>
+    <path d="M20 52.5 H40" stroke-width="1.4" fill="none" opacity=".6"/>
+  </g></svg>
+</div>
+
+<script>
+(() => {
+/* ================= assets ================= */
+const CDN = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/';
+const H = (file, w) => 'https://images.higgs.ai/?default=1&output=webp&url=' + encodeURIComponent(CDN + file) + '&w=' + w + '&q=86';
+const SHEET = {
+  bg:  H('hf_20261114_042539_bee90308-05ef-4b87-a91f-6b86c7e02f94.png', 2400),
+  tr:  H('hf_20261114_042539_ad6880ac-f262-4716-90ed-24c287232feb.png', 1500),
+  pl:  H('hf_20261114_042538_7987a8aa-885b-4db2-a664-50e7ee9fb13f.png', 1500),
+  bw:  H('hf_20261114_042538_efc215bc-128e-481e-a1e2-3d026dd6ab81.png', 1500),
+  bt:  H('hf_20261114_042538_a703fa03-9bb4-49d9-be23-1bde093c65c4.png', 1500),
+  sd:  H('hf_20261114_042538_c8c2be5c-8263-42df-b8b8-08a5f89d3532.png', 1500),
+  bxo: H('hf_20261114_042538_bdab28e0-83c2-48fc-8f65-12d376fddcaf.png', 1500),
+  bxc: H('hf_20261114_042539_7e258e75-50d8-422c-8395-8506fa6fa210.png', 1500),
+};
+
+const ING = {
+  rice:     {name:'Sushi rice',    emoji:'🍚', price:8,    pan:[1539,687,2020,1204], por:[1569,742,2000,1207]},
+  salmon:   {name:'Salmon',        emoji:'🍣', price:3,    pan:[51,149,511,638],     por:[48,185,490,647],   protein:true},
+  tuna:     {name:'Tuna',          emoji:'🐟', price:3,    pan:[542,146,1009,632],   por:[564,187,1006,641], protein:true},
+  avocado:  {name:'Avocado',       emoji:'🥑', price:1,    pan:[1043,150,1535,629],  por:[1075,197,1501,656]},
+  edamame:  {name:'Edamame',       emoji:'🫛', price:.75,  pan:[1536,149,1998,631],  por:[1548,193,1982,646]},
+  cucumber: {name:'Cucumber',      emoji:'🥒', price:.75,  pan:[33,687,508,1203],    por:[45,740,497,1214]},
+  mango:    {name:'Mango',         emoji:'🥭', price:1,    pan:[535,689,1009,1201],  por:[557,744,992,1214]},
+  seaweed:  {name:'Seaweed salad', emoji:'🌿', price:.75,  pan:[1044,687,1519,1198], por:[1057,740,1501,1217]},
+};
+const ORDER = ['rice','salmon','tuna','avocado','edamame','cucumber','mango','seaweed'];
+const SAUCE = {
+  shoyu: {name:'Shoyu',      box:[302,104,691,1222],  color:'#3a1c0e', x:31},
+  mayo:  {name:'Spicy mayo', box:[826,102,1222,1221], color:'#ee8a3a', x:38},
+  ponzu: {name:'Ponzu',      box:[1354,107,1746,1218],color:'#e9dcae', x:45},
+};
+const SIDES = {
+  miso:  {name:'Miso soup',      box:[26,323,619,1033],   price:2.5, top:8.2},
+  gyoza: {name:'Gyoza',          box:[628,447,1458,1037], price:4,   top:21.8},
+  prawn: {name:'Prawn crackers', box:[1457,304,2036,1048],price:3.5, top:35.4},
+};
+const BOWL_EMPTY = [168,245,930,1140], BOWL_RICE = [1110,247,1866,1143];
+const BOX_OPEN = [259,141,1879,1216], BOX_CLOSED = [247,136,1901,1261];
+const ELL = {cx:.5, cy:.375, rx:.43, ry:.31};
+
+/* ================= helpers ================= */
+const $ = s => document.querySelector(s);
+const R = n => (+n).toFixed(4) + 'rem';
+const fmt = v => '$' + (Math.round(v * 100) / 100).toFixed(2);
+function el(tag, cls, parent, html) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html != null) e.innerHTML = html;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function place(e, x, y, w, h) { Object.assign(e.style, {left:R(x), top:R(y), width:R(w), height:R(h)}); }
+/* Sprite rule: element resized to exactly its box, contain-fitted & centred in W×H (u), via size + margins. */
+function fit(e, sheet, box, W, H, sw = 2048, sh = 1360) {
+  const bw = box[2] - box[0], bh = box[3] - box[1];
+  const k = Math.min(W / bw, H / bh), w = bw * k, h = bh * k, ox = (W - w) / 2, oy = (H - h) / 2;
+  Object.assign(e.style, {
+    width:R(w), height:R(h), marginLeft:R(ox), marginTop:R(oy),
+    backgroundImage:`url("${SHEET[sheet]}")`,
+    backgroundSize:`${R(sw * k)} ${R(sh * k)}`,
+    backgroundPosition:`${R(-box[0] * k)} ${R(-box[1] * k)}`,
+  });
+  return {k, w, h, ox, oy};
+}
+
+/* ================= build scene ================= */
+const scene = $('#scene'), boxEl = $('#box');
+$('#counter').style.backgroundImage = `radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 52%, rgba(0,0,0,.38) 100%), url("${SHEET.bg}")`;
+fit($('#introSpr'), 'bxc', BOX_CLOSED, 38, 30);
+
+let bi = 0;
+ORDER.forEach((id, i) => {
+  const d = ING[id];
+  const p = el('div', 'bi pan'); scene.insertBefore(p, boxEl);
+  p.dataset.ing = id; p.style.setProperty('--i', bi++);
+  place(p, [2.4, 12.4][i % 2], [11.8, 21.4, 31, 40.6][i >> 1], 9.2, 9.4);
+  fit(el('div', 'spr', el('div', 'lift', p)), 'tr', d.pan, 9.2, 9.4);
+  const price = id === 'rice' ? '$8.00' : '+$' + d.price.toFixed(2);
+  d.tag = el('div', 'tag t', p, `<i>${d.emoji}</i>${d.name} <b>${price}</b>`);
+  d.el = p;
+});
+for (const id in SAUCE) {
+  const d = SAUCE[id];
+  const b = el('div', 'bi bottle'); scene.insertBefore(b, boxEl);
+  b.dataset.s = id; b.style.setProperty('--i', bi++);
+  place(b, d.x, 4.4, 5.6, 16);
+  fit(el('div', 'spr', el('div', 'lift', b)), 'bt', d.box, 5.6, 16);
+  d.tag = el('div', 'tag c', b, `${d.name} <b>$0.00</b>`);
+  d.el = b;
+}
+boxEl.style.setProperty('--i', bi++);
+const stickerAnchor = document.querySelector('.sticker');
+for (const id in SIDES) {
+  const d = SIDES[id];
+  const s = el('div', 'bi side'); scene.insertBefore(s, stickerAnchor);
+  s.dataset.side = id; s.style.setProperty('--i', bi++);
+  place(s, 83.5, d.top, 11, 12.4);
+  fit(el('div', 'spr', el('div', 'lift', s)), 'sd', d.box, 11, 12.4);
+  el('div', 'tag t', s, `${d.name} <b>${fmt(d.price)}</b>`);
+  d.el = s;
+}
+document.querySelectorAll('.sticker').forEach(s => s.style.setProperty('--i', bi++));
+$('#barW').style.setProperty('--i', bi++);
+
+/* box geometry (all in u, relative to the fitted box sprite) */
+const bf = fit($('#boxSpr'), 'bxo', BOX_OPEN, 42, 28);
+const boxLay = $('#boxLay');
+Object.assign(boxLay.style, {width:R(bf.w), height:R(bf.h), marginLeft:R(bf.ox), marginTop:R(bf.oy)});
+const K = bf.k;
+const COMP = {x:(330 - BOX_OPEN[0]) * K, y:(223 - BOX_OPEN[1]) * K, w:(1249 - 330) * K, h:(968 - 223) * K};
+const bowlH = COMP.h * .98, bowlW = bowlH * (BOWL_EMPTY[2] - BOWL_EMPTY[0]) / (BOWL_EMPTY[3] - BOWL_EMPTY[1]);
+const BOWL = {x:COMP.x + (COMP.w - bowlW) / 2, y:COMP.y + (COMP.h - bowlH) / 2, w:bowlW, h:bowlH};
+const bowlWrap = $('#bowlWrap'), bowlR = $('#bowlR');
+place(bowlWrap, BOWL.x, BOWL.y, BOWL.w, BOWL.h);
+fit($('#bowlE'), 'bw', BOWL_EMPTY, BOWL.w, BOWL.h);
+fit(bowlR, 'bw', BOWL_RICE, BOWL.w, BOWL.h);
+const SPOT = {x:(1274 - BOX_OPEN[0]) * K, y:(337 - BOX_OPEN[1]) * K, w:(1757 - 1274) * K, h:(866 - 337) * K};
+const sideSpot = $('#sideSpot');
+place(sideSpot, SPOT.x, SPOT.y, SPOT.w, SPOT.h);
+
+const pilesEl = $('#piles'), garnishEl = $('#garnish'), canvas = $('#sauce'), ctx = canvas.getContext('2d');
+const menuCard = $('#menuCard'), sidePlaced = $('#sidePlaced');
+const toastEl = $('#toast'), barTotal = $('#barTotal'), topBtn = $('#topBtn'), undoBtn = $('#undoBtn');
+const steps = [...document.querySelectorAll('.step')];
+const receiptWrap = $('#receiptWrap'), rLines = $('#rLines'), rTotal = $('#rTotal');
+const heldEl = $('#held'), glove = $('#glove'), co = $('#co');
+
+/* ================= state ================= */
+const fresh = () => ({rice:false, piles:[], strokes:[], side:null, garnish:[], gid:0, topped:false, receipt:false, delivery:false});
+let state = fresh();
+let hist = [];
+let pid = 0, gidSeq = 0, topToken = 0;
+const pileEls = new Map();
+let renderedSide = null, renderedGid = 0, receiptShown = false;
+
+function push() { hist.push(JSON.stringify(state)); if (hist.length > 60) hist.shift(); }
+function undo() {
+  if (held || !hist.length || co.classList.contains('show')) return;
+  topToken++;
+  state = JSON.parse(hist.pop());
+  render();
+}
+
+/* ================= toast + totals ================= */
+let toastT;
+function toast(m) {
+  toastEl.textContent = m;
+  toastEl.classList.remove('on'); void toastEl.offsetWidth; toastEl.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), 1600);
+}
+function countTo(e, to, dur = 450) {
+  const from = e._v || 0; e._v = to;
+  cancelAnimationFrame(e._raf);
+  const t0 = performance.now();
+  const step = t => {
+    const k = Math.min(1, (t - t0) / dur);
+    e.textContent = fmt(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+    if (k < 1) e._raf = requestAnimationFrame(step);
+  };
+  e._raf = requestAnimationFrame(step);
+}
+const bowlTotal = () => (state.rice ? ING.rice.price : 0) + state.piles.reduce((a, p) => a + ING[p.ing].price, 0) + (state.side ? SIDES[state.side].price : 0);
+const orderTotal = () => bowlTotal() + (state.delivery ? 4 : 0);
+
+/* ================= render ================= */
+function makePile(p, anim) {
+  const S = .42 * BOWL.w;
+  const e = el('div', 'pile', pilesEl);
+  e.dataset.id = p.id;
+  e.style.left = ((ELL.cx + p.nx * ELL.rx) * 100) + '%';
+  e.style.top = ((ELL.cy + p.ny * ELL.ry) * 100) + '%';
+  e.style.width = R(S); e.style.height = R(S);
+  e.style.zIndex = Math.round(200 + p.ny * 100);
+  fit(el('div', 'spr', el('div', 'pin' + (anim ? ' drop' : ''), e)), 'pl', ING[p.ing].por, S, S);
+  return e;
+}
+function buildGarnish(anim) {
+  garnishEl.innerHTML = '';
+  for (const g of state.garnish) {
+    const e = el('span', 'gp ' + g.t + (anim ? ' fall' : ''), garnishEl);
+    e.style.left = (g.x * 100) + '%'; e.style.top = (g.y * 100) + '%';
+    e.style.setProperty('--r', g.r + 'deg'); e.style.setProperty('--d', g.d + 'ms');
+  }
+}
+function genGarnish() {
+  const out = [];
+  for (let i = 0; i < 90; i++) {
+    const t = i < 44 ? 's' : i < 64 ? 'n' : 'c';
+    const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * .9;
+    out.push({t, x:ELL.cx + Math.cos(a) * r * ELL.rx, y:ELL.cy + Math.sin(a) * r * ELL.ry, r:Math.round(Math.random() * 360), d:Math.round(Math.random() * 750)});
+  }
+  return out;
+}
+function receiptLines() {
+  const L = [];
+  if (state.rice) L.push([ING.rice.name, fmt(ING.rice.price)]);
+  for (const p of state.piles) L.push([ING[p.ing].name, fmt(ING[p.ing].price)]);
+  const seen = [];
+  for (const s of state.strokes) if (!seen.includes(s.type)) { seen.push(s.type); L.push([SAUCE[s.type].name, 'ON US']); }
+  if (state.side) L.push([SIDES[state.side].name, fmt(SIDES[state.side].price)]);
+  return L;
+}
+let printTimers = [];
+function showReceipt(anim) {
+  printTimers.forEach(clearTimeout); printTimers = [];
+  rLines.innerHTML = '';
+  document.querySelector(`#receipt input[value=${state.delivery ? 'delivery' : 'pickup'}]`).checked = true;
+  const L = receiptLines();
+  L.forEach((l, i) => {
+    const d = el('div', 'rl', rLines);
+    el('span', '', d).textContent = l[0];
+    el('span', '', d).textContent = l[1];
+    if (anim) { d.classList.add('print'); d.style.animationDelay = (350 + i * 110) + 'ms'; }
+  });
+  receiptWrap.classList.add('show');
+  receiptShown = true;
+  if (anim) {
+    rTotal._v = 0; rTotal.textContent = fmt(0);
+    printTimers.push(setTimeout(() => countTo(rTotal, orderTotal()), 350 + L.length * 110));
+  } else { cancelAnimationFrame(rTotal._raf); rTotal._v = orderTotal(); rTotal.textContent = fmt(rTotal._v); }
+}
+function hideReceipt() { printTimers.forEach(clearTimeout); receiptWrap.classList.remove('show'); receiptShown = false; }
+
+function render(o = {}) {
+  bowlR.style.opacity = state.rice ? 1 : 0;
+  if (o.riceAnim) { bowlWrap.classList.remove('squash'); void bowlWrap.offsetWidth; bowlWrap.classList.add('squash'); }
+
+  const ids = new Set(state.piles.map(p => p.id));
+  for (const [id, e] of pileEls) if (!ids.has(id)) { e.remove(); pileEls.delete(id); }
+  for (const p of state.piles) if (!pileEls.has(p.id)) pileEls.set(p.id, makePile(p, o.newPile === p.id));
+
+  drawSauces();
+
+  if (renderedSide !== state.side) {
+    sidePlaced.innerHTML = '';
+    if (state.side) {
+      const w = el('div', 'sw' + (o.sideAnim ? ' bounce' : ''), sidePlaced);
+      fit(el('div', 'spr', w), 'sd', SIDES[state.side].box, SPOT.w, SPOT.h * .94);
+    }
+    renderedSide = state.side;
+  }
+  menuCard.classList.toggle('gone', !!state.side);
+  for (const id in SIDES) SIDES[id].el.classList.toggle('dim', state.side === id);
+
+  if (state.gid !== renderedGid) {
+    if (state.garnish.length) buildGarnish(!!o.garnishAnim); else garnishEl.innerHTML = '';
+    renderedGid = state.gid;
+  }
+
+  if (state.receipt && !receiptShown) showReceipt(!!o.receiptAnim);
+  else if (!state.receipt && receiptShown) hideReceipt();
+
+  for (const id of ORDER) ING[id].tag.classList.toggle('used', id === 'rice' ? state.rice : state.piles.some(p => p.ing === id));
+  for (const id in SAUCE) SAUCE[id].tag.classList.toggle('used', state.strokes.some(s => s.type === id));
+
+  const done = [state.rice, state.piles.some(p => ING[p.ing].protein), state.piles.some(p => !ING[p.ing].protein), state.strokes.length > 0];
+  const cur = done.indexOf(false);
+  steps.forEach((s, i) => {
+    s.classList.toggle('done', done[i]);
+    s.classList.toggle('cur', i === cur);
+    s.querySelector('.ring').textContent = done[i] ? '✓' : i + 1;
+  });
+  if ((barTotal._v || 0) !== bowlTotal()) countTo(barTotal, bowlTotal());
+  topBtn.disabled = !(state.rice && state.piles.length) || state.topped;
+  undoBtn.disabled = !hist.length;
+}
+
+/* ================= sauce canvas ================= */
+function sizeCanvas() {
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = Math.max(1, Math.round(bowlWrap.offsetWidth * dpr));
+  canvas.height = Math.max(1, Math.round(bowlWrap.offsetHeight * dpr));
+  drawSauces();
+}
+function tracePath(pts, W, H, dx, dy) {
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0] * W + dx, pts[0][1] * H + dy);
+  for (let i = 1; i < pts.length - 1; i++) {
+    const mx = (pts[i][0] + pts[i + 1][0]) / 2 * W + dx, my = (pts[i][1] + pts[i + 1][1]) / 2 * H + dy;
+    ctx.quadraticCurveTo(pts[i][0] * W + dx, pts[i][1] * H + dy, mx, my);
+  }
+  const l = pts[pts.length - 1];
+  ctx.lineTo(l[0] * W + dx, l[1] * H + dy);
+}
+function drawStroke(s, W, H) {
+  if (s.pts.length < 2) return;
+  const lw = .042 * W;
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  tracePath(s.pts, W, H, 0, lw * .2);
+  ctx.strokeStyle = 'rgba(25,10,4,.35)'; ctx.lineWidth = lw * 1.18; ctx.stroke();
+  tracePath(s.pts, W, H, 0, 0);
+  ctx.strokeStyle = SAUCE[s.type].color; ctx.lineWidth = lw; ctx.stroke();
+  tracePath(s.pts, W, H, -lw * .17, -lw * .17);
+  ctx.strokeStyle = 'rgba(255,255,255,.42)'; ctx.lineWidth = lw * .3; ctx.stroke();
+}
+function drawSauces() {
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(ELL.cx * W, ELL.cy * H, ELL.rx * W, ELL.ry * H, 0, 0, Math.PI * 2);
+  ctx.clip();
+  for (const s of state.strokes) drawStroke(s, W, H);
+  if (held && held.stroke) drawStroke(held.stroke, W, H);
+  ctx.restore();
+}
+new ResizeObserver(sizeCanvas).observe(bowlWrap);
+
+/* ================= glove ================= */
+const HOT = {open:[28, 5], point:[21, 2], grab:[30, 20]};
+const POINT_SEL = 'button,a,input,select,label,.pan,.bottle,.side,.pile,#introBox,#box,#how';
+let px = -200, py = -200, lastTarget = null;
+function moveGlove() {
+  const h = HOT[glove.dataset.s];
+  glove.style.transform = `translate3d(${px - h[0]}px,${py - h[1]}px,0)`;
+}
+function setGlove() {
+  let s = 'open';
+  if (held) s = 'grab';
+  else if (lastTarget && lastTarget.closest) {
+    const t = lastTarget.closest(POINT_SEL);
+    if (t && !t.disabled) s = 'point';
+  }
+  if (glove.dataset.s !== s) glove.dataset.s = s;
+  moveGlove();
+}
+document.documentElement.addEventListener('mouseleave', () => glove.classList.add('hide'));
+document.documentElement.addEventListener('mouseenter', () => glove.classList.remove('hide'));
+
+/* ================= holding ================= */
+let held = null, suppressClick = false;
+const uPx = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 10;
+
+function pickUp(kind, id, e) {
+  held = {kind, id, mode:'drag', downX:e.clientX, downY:e.clientY, downT:performance.now(), pressing:false, stroke:null, angle:0};
+  heldEl.innerHTML = '';
+  const rot = el('div', 'hRot', heldEl), s = el('div', 'spr', rot);
+  let f, startAngle;
+  if (kind === 'ing') {
+    const S = .38 * BOWL.w;
+    f = fit(s, 'pl', ING[id].por, S, S);
+    held.off = [0, 1.2]; held.origin = [f.w / 2, f.h / 2]; held.angle = -8; startAngle = 0;
+  } else if (kind === 'side') {
+    f = fit(s, 'sd', SIDES[id].box, 11 * .8, 12.4 * .8);
+    held.off = [0, 1.2]; held.origin = [f.w / 2, f.h / 2]; held.angle = 0; startAngle = 6;
+  } else {
+    f = fit(s, 'bt', SAUCE[id].box, 5.6, 16);
+    held.off = [0, .6]; held.origin = [f.w / 2, f.h * .3]; held.nozD = f.h * .29; held.angle = -130; startAngle = -20;
+    SAUCE[id].el.classList.add('away');
+  }
+  s.style.margin = '0';
+  Object.assign(rot.style, {left:R(-held.origin[0]), top:R(-held.origin[1]), width:R(f.w), height:R(f.h), transformOrigin:`${R(held.origin[0])} ${R(held.origin[1])}`, transform:`rotate(${held.angle}deg)`});
+  rot.animate([{transform:`rotate(${startAngle}deg) scale(.85)`}, {transform:`rotate(${held.angle}deg)`}], {duration:320, easing:'cubic-bezier(.34,1.56,.64,1)'});
+  held.rot = rot;
+  document.body.classList.add('holding');
+  positionHeld(); setGlove(); updateGlow();
+}
+function positionHeld() {
+  const u = uPx();
+  held.cx = px + held.off[0] * u; held.cy = py + held.off[1] * u;
+  heldEl.style.transform = `translate3d(${held.cx}px,${held.cy}px,0)`;
+}
+function setAngle(a) { if (held.angle === a) return; held.angle = a; held.rot.style.transform = `rotate(${a}deg)`; }
+function nozzleAt(a) {
+  const r = a * Math.PI / 180, d = held.nozD * uPx();
+  return {x:held.cx + d * Math.sin(r), y:held.cy - d * Math.cos(r)};
+}
+const inRect = (p, r, pad = 0) => p.x >= r.left - pad && p.x <= r.right + pad && p.y >= r.top - pad && p.y <= r.bottom + pad;
+const overBowl = p => inRect(p, bowlWrap.getBoundingClientRect());
+function updateGlow() {
+  let on = false;
+  if (held && held.kind === 'ing') on = overBowl({x:held.cx, y:held.cy});
+  if (held && held.kind === 'sauce') on = overBowl(nozzleAt(-158));
+  bowlWrap.classList.toggle('glow', on);
+}
+function clearHeld() {
+  heldEl.innerHTML = ''; held = null;
+  document.body.classList.remove('holding'); bowlWrap.classList.remove('glow');
+  setGlove();
+}
+function returnHeld() {
+  const h = held; if (!h) return;
+  const src = (h.kind === 'ing' ? ING[h.id].el : h.kind === 'side' ? SIDES[h.id].el : SAUCE[h.id].el).querySelector('.spr');
+  const tr = src.getBoundingClientRect();
+  const fly = el('div', 'fly', document.body);
+  fly.style.transform = heldEl.style.transform;
+  fly.appendChild(h.rot);
+  heldEl.innerHTML = '';
+  const isBottle = h.kind === 'sauce';
+  const tx = tr.left + tr.width / 2, ty = isBottle ? tr.top + tr.height * .3 : tr.top + tr.height / 2;
+  const dur = isBottle ? 700 : 480;
+  fly.animate([{transform:`translate3d(${h.cx}px,${h.cy}px,0)`}, {transform:`translate3d(${tx}px,${ty}px,0)`}], {duration:dur * (isBottle ? .75 : 1), easing:'cubic-bezier(.45,0,.2,1)', fill:'forwards'});
+  const frames = isBottle
+    ? [{transform:`rotate(${h.angle}deg)`}, {transform:'rotate(0deg)'}]
+    : [{transform:`rotate(${h.angle}deg)`, opacity:1}, {transform:`rotate(${h.angle}deg) scale(.8)`, opacity:1, offset:.7}, {transform:`rotate(0deg) scale(${h.kind === 'ing' ? .5 : 1.25})`, opacity:0}];
+  h.rot.animate(frames, {duration:dur, easing:isBottle ? 'cubic-bezier(.34,1.56,.64,1)' : 'ease-in', fill:'forwards'})
+    .onfinish = () => { fly.remove(); if (isBottle) SAUCE[h.id].el.classList.remove('away'); };
+  clearHeld();
+}
+function snapDrop(p) {
+  const r = bowlWrap.getBoundingClientRect();
+  let nx = ((p.x - r.left) / r.width - ELL.cx) / ELL.rx, ny = ((p.y - r.top) / r.height - ELL.cy) / ELL.ry;
+  const clamp = () => { const d = Math.hypot(nx, ny); if (d > .62) { nx *= .62 / d; ny *= .62 / d; } };
+  clamp();
+  for (let it = 0; it < 40; it++) {
+    let moved = false;
+    for (const q of state.piles) {
+      let dx = nx - q.nx, dy = ny - q.ny, d = Math.hypot(dx, dy);
+      if (d < .38) {
+        if (d < 1e-4) { const a = Math.random() * Math.PI * 2; dx = Math.cos(a); dy = Math.sin(a); d = 1; }
+        const push = (.38 - d) * .55;
+        nx += dx / d * push; ny += dy / d * push; moved = true;
+      }
+    }
+    clamp();
+    if (!moved) break;
+  }
+  return [nx, ny];
+}
+function drop() {
+  const h = held, at = {x:h.cx, y:h.cy};
+  if (h.kind === 'ing') {
+    if (!overBowl(at)) return returnHeld();
+    if (h.id === 'rice') {
+      if (state.rice) return returnHeld();
+      push(); state.rice = true; clearHeld(); render({riceAnim:true}); toast('Sushi rice added.');
+      return;
+    }
+    if (!state.rice) { toast('Start with sushi rice!'); return returnHeld(); }
+    if (state.piles.length >= 8) return returnHeld();
+    const [nx, ny] = snapDrop(at);
+    push();
+    const p = {id:++pid, ing:h.id, nx, ny};
+    state.piles.push(p); clearHeld(); render({newPile:p.id}); toast(ING[h.id].name + ' added.');
+  } else if (h.kind === 'side') {
+    if (!inRect(at, sideSpot.getBoundingClientRect(), uPx() * 2)) { toast('Drop it in the side spot!'); return returnHeld(); }
+    push(); state.side = h.id; clearHeld(); render({sideAnim:true}); toast(SIDES[h.id].name + ' on the side.');
+  }
+}
+function removePile(id) {
+  const p = state.piles.find(q => q.id === id); if (!p) return;
+  const spr = pileEls.get(id).querySelector('.spr'), fr = spr.getBoundingClientRect();
+  const tr = ING[p.ing].el.querySelector('.spr').getBoundingClientRect();
+  const f = el('div', 'fly', document.body), c = spr.cloneNode(true);
+  c.style.margin = '0';
+  Object.assign(f.style, {left:fr.left + 'px', top:fr.top + 'px', width:fr.width + 'px', height:fr.height + 'px'});
+  f.appendChild(c);
+  const dx = tr.left + tr.width / 2 - (fr.left + fr.width / 2), dy = tr.top + tr.height / 2 - (fr.top + fr.height / 2);
+  f.animate([
+    {transform:'none', opacity:1},
+    {transform:`translate(${dx * .5}px,${dy * .5 - 70}px) rotate(-12deg) scale(.95)`, opacity:1, offset:.5},
+    {transform:`translate(${dx}px,${dy}px) rotate(-8deg) scale(.5)`, opacity:0}
+  ], {duration:560, easing:'ease-in-out'}).onfinish = () => f.remove();
+  push(); state.piles = state.piles.filter(q => q.id !== id); render(); toast(ING[p.ing].name + ' removed.');
+}
+
+/* ---- sauce drawing ---- */
+function sauceUpdate() {
+  if (!held || held.kind !== 'sauce') return;
+  if (!held.pressing) { setAngle(-130); return; }
+  const r = bowlWrap.getBoundingClientRect();
+  const over = inRect(nozzleAt(-158), r);
+  setAngle(over ? -158 : -130);
+  if (over || held.stroke) {
+    if (!held.stroke) held.stroke = {type:held.id, pts:[]};
+    const n = nozzleAt(held.angle), p = [(n.x - r.left) / r.width, (n.y - r.top) / r.height];
+    const pts = held.stroke.pts, last = pts[pts.length - 1];
+    if (!last || Math.hypot((p[0] - last[0]) * r.width, (p[1] - last[1]) * r.height) > 2.5) { pts.push(p); drawSauces(); }
+  }
+}
+function finishStroke() {
+  const s = held.stroke; held.stroke = null;
+  if (s && s.pts.length >= 4) {
+    push(); state.strokes.push(s); render(); toast(SAUCE[s.type].name + ' on top.');
+    return true;
+  }
+  drawSauces();
+  return false;
+}
+
+/* ================= pointer ================= */
+document.addEventListener('pointerdown', e => {
+  px = e.clientX; py = e.clientY; lastTarget = e.target;
+  suppressClick = false;
+  if (e.button > 0) return;
+  const t = e.target;
+  if (!t.closest('#how')) $('#pop').classList.remove('show');
+  if (co.classList.contains('show')) { setGlove(); return; }
+  if (held) {
+    e.preventDefault();
+    positionHeld();
+    if (held.mode === 'click') {
+      suppressClick = true;
+      setTimeout(() => { suppressClick = false; }, 600);
+      if (held.kind === 'sauce') { held.pressing = true; held.downT = performance.now(); held.downX = px; held.downY = py; sauceUpdate(); }
+      else drop();
+    }
+    return;
+  }
+  if (!document.body.classList.contains('open')) { setGlove(); return; }
+  const pan = t.closest('.pan'), bot = t.closest('.bottle'), side = t.closest('.side'), pile = t.closest('.pile');
+  if (pan) { e.preventDefault(); pickUp('ing', pan.dataset.ing, e); }
+  else if (bot) {
+    e.preventDefault();
+    if (!state.rice) { toast('Start with sushi rice!'); return; }
+    pickUp('sauce', bot.dataset.s, e); held.pressing = true; sauceUpdate();
+  }
+  else if (side) { e.preventDefault(); pickUp('side', side.dataset.side, e); }
+  else if (pile) { e.preventDefault(); removePile(+pile.dataset.id); }
+  setGlove();
+});
+document.addEventListener('pointermove', e => {
+  px = e.clientX; py = e.clientY; lastTarget = e.target;
+  glove.classList.remove('hide');
+  if (held) { positionHeld(); sauceUpdate(); updateGlow(); }
+  setGlove();
+}, {passive:true});
+function onUp(e) {
+  px = e.clientX; py = e.clientY;
+  if (!held) return;
+  positionHeld();
+  const quick = performance.now() - held.downT < 350 && Math.hypot(px - held.downX, py - held.downY) < 8;
+  if (held.kind === 'sauce') {
+    if (!held.pressing) return;
+    held.pressing = false;
+    if (finishStroke()) return returnHeld();
+    if (held.mode === 'drag' && quick) { held.mode = 'click'; setAngle(-130); updateGlow(); return; }
+    return returnHeld();
+  }
+  if (held.mode === 'drag') {
+    if (quick) { held.mode = 'click'; return; }
+    drop();
+  }
+}
+document.addEventListener('pointerup', onUp);
+document.addEventListener('pointercancel', () => { if (held) { held.stroke = null; drawSauces(); returnHeld(); } });
+document.addEventListener('click', e => {
+  if (suppressClick) { suppressClick = false; e.stopPropagation(); e.preventDefault(); }
+}, true);
+document.addEventListener('dragstart', e => e.preventDefault());
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (held) { held.stroke = null; drawSauces(); returnHeld(); }
+    else if (co.classList.contains('show')) closeCheckout();
+    $('#pop').classList.remove('show');
+  }
+  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+    if (e.target.matches && e.target.matches('input,select,textarea')) return;
+    e.preventDefault(); undo();
+  }
+});
+
+/* ================= UI wiring ================= */
+document.querySelectorAll('#band nav a').forEach(a => a.addEventListener('click', e => e.preventDefault()));
+$('#how').addEventListener('click', e => { if (!e.target.closest('#pop')) $('#pop').classList.toggle('show'); });
+
+function openBuilder() {
+  if (document.body.classList.contains('open')) return;
+  document.body.classList.add('open');
+  setTimeout(() => toast('Grab some sushi rice to start.'), 450);
+}
+$('#introBox').addEventListener('click', openBuilder);
+$('#openBtn').addEventListener('click', openBuilder);
+
+undoBtn.addEventListener('click', undo);
+topBtn.addEventListener('click', () => {
+  if (!(state.rice && state.piles.length) || state.topped || held) return;
+  push();
+  state.topped = true; state.garnish = genGarnish(); state.gid = ++gidSeq;
+  render({garnishAnim:true});
+  toast('One very good bowl.');
+  const tok = ++topToken;
+  setTimeout(() => {
+    if (tok !== topToken || !state.topped || state.receipt) return;
+    state.receipt = true; render({receiptAnim:true});
+  }, 650);
+});
+$('#backBtn').addEventListener('click', () => {
+  topToken++;
+  push();
+  state.topped = false; state.garnish = []; state.gid = 0; state.receipt = false;
+  render();
+});
+document.querySelectorAll('#receipt input[name=mode]').forEach(r => r.addEventListener('change', () => {
+  state.delivery = r.value === 'delivery' && r.checked;
+  countTo(rTotal, orderTotal());
+}));
+
+/* checkout */
+const PICKUP = ['Poke Pal — Harbour Street', 'Poke Pal — Market Square'];
+const DELIVER = ['14 Juniper Lane', '203 Cedar Avenue, Apt 4'];
+function openCheckout() {
+  const list = state.delivery ? DELIVER : PICKUP;
+  $('#fWhereL').textContent = state.delivery ? 'Deliver to' : 'Pick up at';
+  const sel = $('#fWhere'); sel.innerHTML = '';
+  list.forEach(v => { const o = el('option', '', sel); o.textContent = v; });
+  $('#coTotal').textContent = fmt(orderTotal());
+  $('#coForm').hidden = false; $('#coDone').hidden = true;
+  co.classList.add('show');
+}
+function closeCheckout() { co.classList.remove('show'); }
+$('#coBtn').addEventListener('click', openCheckout);
+co.addEventListener('click', e => { if (e.target === co && $('#coDone').hidden) closeCheckout(); });
+$('#placeBtn').addEventListener('click', () => {
+  $('#coForm').hidden = true;
+  const d = $('#coDone'); d.hidden = false;
+  d.querySelectorAll('.tick,.tick path').forEach(n => { n.style.animation = 'none'; void n.offsetWidth; n.style.animation = ''; });
+});
+$('#againBtn').addEventListener('click', () => {
+  topToken++;
+  closeCheckout();
+  state = fresh(); hist = [];
+  $('#fName').value = ''; $('#fPhone').value = '';
+  render();
+  setTimeout(() => toast('Grab some sushi rice to start.'), 350);
+});
+
+render();
+})();
+</script>
+</body>
+</html>

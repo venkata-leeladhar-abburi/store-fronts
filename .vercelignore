@@ -1,0 +1,7 @@
+dist
+.vercel
+**/node_modules
+**/.claude
+**/.DS_Store
+.playwright-mcp
+Burger/burger-images

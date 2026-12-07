@@ -1,0 +1,11 @@
+{
+  "name": "storefronts",
+  "private": true,
+  "type": "module",
+  "description": "Showcase of seven food & drink websites, deployed together on Vercel.",
+  "scripts": {
+    "build": "node build.mjs",
+    "preview": "node build.mjs && python3 -m http.server 4321 --bind 127.0.0.1 -d dist"
+  },
+  "engines": { "node": ">=18" }
+}

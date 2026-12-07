@@ -1,0 +1,186 @@
+@import "tailwindcss";
+@source "../index.html";
+@source "../js";
+
+@theme {
+  --font-modak: "Modak", "Arial Black", sans-serif;
+  --font-mouse-memoirs: "Mouse Memoirs", "Arial Narrow", sans-serif;
+
+  --color-beige: #f5e3cd;
+  --color-red: #f91814;
+  --color-white: #fff;
+  --color-black: #1b1b1b;
+  --color-mustard: #ffd750;
+  --color-mustard-dark: #f4a804;
+  --color-maroon: #4c0016;
+}
+
+/* ---------- Base ---------- */
+:root {
+  --beige: #f5e3cd;
+  --red: #f91814;
+  --white: #fff;
+  --black: #1b1b1b;
+  --mustard: #ffd750;
+  --mustard-dark: #f4a804;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background: var(--beige);
+  color: var(--black);
+  font-family: var(--font-mouse-memoirs);
+  user-select: none;
+  overflow-x: hidden;
+}
+
+body.is-loading {
+  overflow: hidden;
+}
+
+::selection {
+  background: var(--red);
+  color: var(--beige);
+}
+
+img {
+  -webkit-user-drag: none;
+}
+
+/* ---------- Type scale (from the original site) ---------- */
+.self { padding: 8vw 2.5vw; }
+.heading600 { font-family: var(--font-modak); font-size: 35vw; }
+.heading300 { font-size: 15vw; font-family: var(--font-mouse-memoirs); }
+.heading180 { text-transform: uppercase; font-size: 9vw; font-family: var(--font-mouse-memoirs); }
+.text96 { font-size: 4vw; line-height: 1; }
+.text40 { font-size: 1.8vw; }
+.text60 { font-size: 2.8vw; }
+
+.text-stroke { -webkit-text-stroke: 2.5vw var(--white); paint-order: stroke; }
+.text-stroke-180 { -webkit-text-stroke: 1vw var(--white); paint-order: stroke; }
+.text-stroke-180-mustard { -webkit-text-stroke: 1vw rgba(244, 168, 4, 0.3); paint-order: stroke; }
+.text-stroke-small { -webkit-text-stroke: 5px var(--white); paint-order: stroke; }
+
+@media (max-width: 1025px) {
+  .self { padding: 16vw 4vw; }
+  .text96 { font-size: 8vw; }
+  .text40 { font-size: 5vw; }
+  .text60 { font-size: 6.5vw; }
+  .heading180 { font-size: 14vw; }
+  .heading300 { font-size: 24vw; }
+}
+
+/* ---------- Lenis ---------- */
+html.lenis, html.lenis body { height: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+
+/* ---------- Peel-able stickers ---------- */
+:root {
+  --sticker-rotate: 30deg;
+  --sticker-p: 20%;
+  --sticker-shadow-opacity: .6;
+  --sticker-lighting-constant: .1;
+  --peel-direction: 0deg;
+  --peel-amount: 1;
+  --sticker-start: calc(-1 * var(--sticker-p));
+  --sticker-end: calc(100% + var(--sticker-p));
+}
+
+.sticker {
+  cursor: grab;
+}
+.sticker:active { cursor: grabbing; }
+
+.sticker-container {
+  --sticker-peel-y: calc(var(--sticker-start) + var(--peel-amount) * (var(--sticker-end) - var(--sticker-start)));
+  transform: rotate(var(--peel-direction));
+  transform-origin: 50% center;
+  position: relative;
+}
+.sticker-container * { user-select: none; -webkit-tap-highlight-color: transparent; }
+
+.sticker-main {
+  clip-path: polygon(var(--sticker-start) var(--sticker-peel-y), var(--sticker-end) var(--sticker-peel-y), var(--sticker-end) var(--sticker-end), var(--sticker-start) var(--sticker-end));
+  will-change: clip-path;
+  filter: url("#dropShadow");
+}
+.sticker-main > * { transform: rotate(calc(-1 * var(--peel-direction))); }
+.sticker-lighting { filter: url("#pointLight"); }
+.sticker-image { transform: rotate(var(--sticker-rotate)); width: var(--sticker-width, 200px); display: block; }
+
+.flap {
+  width: 100%;
+  height: 100%;
+  clip-path: polygon(var(--sticker-start) var(--sticker-start), var(--sticker-end) var(--sticker-start), var(--sticker-end) var(--sticker-peel-y), var(--sticker-start) var(--sticker-peel-y));
+  left: 0;
+  top: calc(-100% + 2 * var(--sticker-peel-y) - 1px);
+  will-change: clip-path, top;
+  position: absolute;
+  transform: scaleY(-1);
+}
+.flap > * { transform: rotate(calc(-1 * var(--peel-direction))); }
+.flap-lighting { filter: url("#pointLightFlipped"); }
+.flap-image { transform: rotate(var(--sticker-rotate)); filter: url("#expandAndFill"); width: var(--sticker-width, 200px); display: block; }
+
+.sticker-ripple {
+  pointer-events: none;
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+  position: absolute;
+}
+
+/* Safari renders the SVG lighting filters slowly; fall back to a plain shadow there. */
+.simple-effects .sticker-lighting,
+.simple-effects .flap-lighting,
+.simple-effects .flap-image { filter: none !important; }
+.simple-effects .sticker-main { filter: drop-shadow(2px 4px 6px rgba(0, 0, 0, calc(var(--sticker-shadow-opacity) * .5))) !important; }
+.simple-effects .flap-image { filter: brightness(0) invert(.7) !important; }
+
+/* ---------- Text roll-over (hover swaps the word upward) ---------- */
+.roll { overflow: hidden; position: relative; display: inline-block; }
+.roll > span { display: block; transition: transform .3s cubic-bezier(.4, 0, .2, 1); }
+.roll > span + span { position: absolute; inset: 0; transform: translateY(100%); }
+.group:hover .roll > span:first-child { transform: translateY(-100%); }
+.group:hover .roll > span + span { transform: translateY(0); }
+
+/* ---------- Blob button ---------- */
+.blob-btn path { transition: fill .2s; }
+.blob-btn:hover path { fill: #1b1b1b; }
+
+/* ---------- Things JS reveals ---------- */
+.js [data-fade] { opacity: 0; }
+.js [data-pop-group] { visibility: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-fade] { opacity: 1; }
+  .js [data-pop-group] { visibility: visible; }
+}
+
+/* ---------- Custom cursor ---------- */
+.cursor-layer { position: fixed; inset: 0; pointer-events: none; z-index: 10000; opacity: 0; }
+.cursor-dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2.2vw;
+  height: 2.2vw;
+  margin: -1.1vw 0 0 -1.1vw;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, .8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(0, 0, 0, .2);
+  display: grid;
+  place-items: center;
+  will-change: transform;
+}
+.cursor-dot img { width: 70%; height: 70%; object-fit: contain; }
+@media (hover: none), (max-width: 767px) {
+  .cursor-layer { display: none; }
+}

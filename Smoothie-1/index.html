@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en" class="pre">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blendy — Real fruit smoothies</title>
+<meta name="description" content="Blendy real fruit smoothies: Berry, Kiwi, Banana and Strawberry.">
+<meta name="theme-color" content="#C2B0DC">
+<link rel="preload" href="fonts/poppins-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/poppins-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/baloo2-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://images.higgs.ai" crossorigin>
+<link rel="preload" as="image" href="https://images.higgs.ai/?default=1&amp;output=webp&amp;w=2048&amp;q=85&amp;url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261117_053958_8803e421-29b1-4c24-8efd-54cae3f479b4.png">
+<style>
+@font-face{font-family:"Poppins";font-style:normal;font-weight:500;font-display:swap;src:url("fonts/poppins-500.woff2") format("woff2")}
+@font-face{font-family:"Poppins";font-style:normal;font-weight:600;font-display:swap;src:url("fonts/poppins-600.woff2") format("woff2")}
+@font-face{font-family:"Poppins";font-style:normal;font-weight:700;font-display:swap;src:url("fonts/poppins-700.woff2") format("woff2")}
+@font-face{font-family:"Baloo 2";font-style:normal;font-weight:800;font-display:swap;src:url("fonts/baloo2-800.woff2") format("woff2")}
+
+:root{
+  --u:1px;
+  --fy:0px;
+  --n:clamp(0.5px, min(100vw / 1440, 100vh / 900), 1.3px);
+  --ease:cubic-bezier(0.22, 0.8, 0.3, 1);
+  --ui-shadow:0 1px 6px rgba(90,70,40,0.18);
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{
+  background:#C2B0DC;
+  color:#fff;
+  font-family:"Poppins",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  touch-action:pan-y;
+}
+
+/* ---------- Stage & slides ---------- */
+.stage{position:fixed;inset:0;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.slide{position:absolute;inset:0;overflow:hidden;visibility:hidden;z-index:0}
+.slide.is-current{visibility:visible;z-index:2}
+.frame{
+  position:absolute;
+  width:calc(1440 * var(--u));
+  height:calc(900 * var(--u));
+  left:calc(50% - 720 * var(--u));
+  top:calc(50% - 450 * var(--u) + var(--fy));
+}
+.layer{position:absolute;inset:0;will-change:transform}
+.pre .frame{visibility:hidden}
+
+.word{
+  position:absolute;left:0;right:0;
+  margin:0;
+  text-align:center;
+  font-family:"Poppins",system-ui,sans-serif;
+  font-weight:700;
+  line-height:1;
+  white-space:nowrap;
+  color:#fff;
+}
+.shade{
+  position:absolute;
+  border-radius:50%;
+  background:radial-gradient(closest-side, rgba(60,40,80,0.22), rgba(60,40,80,0));
+  filter:blur(calc(4 * var(--u)));
+}
+.bottle,.piece{position:absolute}
+.bottle,.pc{background-repeat:no-repeat;background-image:var(--img)}
+.pc{
+  width:100%;height:100%;
+  transform:rotate(var(--r));
+  animation:bob var(--d) ease-in-out var(--dl) infinite alternate;
+}
+.piece.mirror{transform:scaleX(-1)}
+.l-corner .piece{filter:blur(calc(9 * var(--u)))}
+@keyframes bob{
+  from{transform:translateY(calc(-7 * var(--u))) rotate(calc(var(--r) - 3deg))}
+  to{transform:translateY(calc(7 * var(--u))) rotate(calc(var(--r) + 3deg))}
+}
+
+/* ---------- UI ---------- */
+.ui{position:fixed;inset:0;z-index:10;pointer-events:none}
+:where(.ui) :is(a,button){
+  pointer-events:auto;
+  background:none;border:0;margin:0;
+  color:#fff;font:inherit;text-decoration:none;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+:where(.ui) :is(a,button):focus-visible{outline:2px solid #fff;outline-offset:4px;border-radius:4px}
+.header{
+  position:absolute;
+  left:calc(50 * var(--n));right:calc(50 * var(--n));
+  top:calc(26 * var(--n));
+  height:calc(50 * var(--n));
+  display:flex;align-items:center;
+}
+.logo{
+  font-family:"Baloo 2","Poppins",system-ui,sans-serif;
+  font-weight:800;
+  font-size:calc(51 * var(--n));
+  letter-spacing:-0.02em;
+  line-height:1;
+  text-shadow:var(--ui-shadow);
+}
+.tabs{
+  position:absolute;left:50%;top:50%;
+  transform:translate(-50%,-50%);
+  display:flex;gap:calc(88 * var(--n));
+  font-weight:500;
+  font-size:calc(21 * var(--n));
+  line-height:1.5;
+  white-space:nowrap;
+}
+.tab{padding:calc(6 * var(--n)) 0;text-shadow:var(--ui-shadow);line-height:inherit}
+.underline{
+  position:absolute;left:0;
+  top:calc(100% + 2 * var(--n));
+  height:2px;width:0;
+  border-radius:2px;
+  background:#fff;
+  box-shadow:0 1px 4px rgba(90,70,40,0.12);
+  transition:transform .6s cubic-bezier(0.65,0,0.35,1), width .6s cubic-bezier(0.65,0,0.35,1);
+}
+.underline.instant{transition:none}
+.account{
+  margin-left:auto;
+  display:flex;align-items:center;gap:calc(22 * var(--n));
+  font-weight:500;
+  font-size:calc(21 * var(--n));
+  line-height:1.5;
+  white-space:nowrap;
+}
+.account a,.account .sep{text-shadow:var(--ui-shadow)}
+.account .sep{opacity:.9}
+.shop{
+  position:absolute;left:50%;
+  bottom:calc(36 * var(--n));
+  transform:translateX(-50%);
+  font-weight:600;
+  font-size:calc(21 * var(--n));
+  letter-spacing:0.2em;
+  line-height:1.5;
+  padding:calc(10 * var(--n)) calc(16 * var(--n));
+  white-space:nowrap;
+  text-shadow:var(--ui-shadow);
+}
+.arrow{
+  position:absolute;
+  bottom:calc(30 * var(--n));
+  width:calc(52 * var(--n));height:calc(52 * var(--n));
+  padding:0;
+  display:grid;place-items:center;
+}
+.arrow.prev{left:calc(36 * var(--n))}
+.arrow.next{right:calc(36 * var(--n))}
+.arrow svg{
+  width:calc(28 * var(--n));height:calc(28 * var(--n));
+  fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
+  filter:drop-shadow(0 1px 3px rgba(90,70,40,0.18));
+  overflow:visible;
+}
+.pre .rv{opacity:0}
+
+/* ---------- Tablet & mobile ---------- */
+@media (max-width:820px), (orientation:portrait){
+  :root{--n:1px}
+  .header{left:20px;right:20px;top:16px;height:40px}
+  .logo{font-size:34px}
+  .account{font-size:15px;gap:10px}
+  .tabs{top:36px;transform:translateX(-50%);gap:22px;font-size:15px}
+  .shop{font-size:15px;bottom:22px}
+  .arrow{width:48px;height:48px;bottom:12px}
+  .arrow.prev{left:8px}
+  .arrow.next{right:8px}
+  .arrow svg{width:24px;height:24px}
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion:reduce){
+  .pc{animation:none}
+  .underline{transition:none}
+}
+</style>
+<noscript><style>.pre .rv{opacity:1}</style></noscript>
+</head>
+<body>
+<main class="stage" id="stage" aria-roledescription="carousel" aria-label="Blendy smoothie flavours"></main>
+
+<div class="ui">
+  <header class="header">
+    <a class="logo rv" href="#" aria-label="Blendy home">Blendy</a>
+    <nav class="tabs rv" id="tabs" aria-label="Flavours">
+      <button class="tab" type="button" data-i="0" aria-current="true">Berry</button>
+      <button class="tab" type="button" data-i="1">Kiwi</button>
+      <button class="tab" type="button" data-i="2">Banana</button>
+      <button class="tab" type="button" data-i="3">Strawberry</button>
+      <span class="underline instant" id="underline" aria-hidden="true"></span>
+    </nav>
+    <div class="account rv">
+      <a href="#">Cart</a><span class="sep" aria-hidden="true">|</span><a href="#">Register</a>
+    </div>
+  </header>
+
+  <button class="arrow prev rv" type="button" id="prev" aria-label="Previous flavour">
+    <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M24 14H4 M12 6l-8 8 8 8"/></svg>
+  </button>
+  <a class="shop rv" href="#">SHOP NOW</a>
+  <button class="arrow next rv" type="button" id="next" aria-label="Next flavour">
+    <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 14h20 M16 6l8 8-8 8"/></svg>
+  </button>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ---------- Data ---------- */
+  const PROXY = "https://images.higgs.ai/?default=1&output=webp&w=2048&q=85&url=";
+  const CDN = "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/";
+  const sheet = (file) => PROXY + encodeURIComponent(CDN + file);
+
+  // piece: [item, x, y, w, rotation, mirror, layer('f' fruit | 'c' corner)]
+  const FLAVOURS = [
+    {
+      name: "Berry", color: "#C2B0DC",
+      img: sheet("hf_20261117_053958_8803e421-29b1-4c24-8efd-54cae3f479b4.png"),
+      items: [[233, 60, 598, 917], [1209, 272, 569, 573], [265, 1230, 579, 572], [1192, 1192, 626, 641]],
+      bottle: [518, 138, 372],
+      pieces: [
+        [2, 383, 178, 104, 0, 0, "f"],
+        [3, 960, 232, 118, 0, 0, "f"],
+        [1, 295, 478, 129, -8, 0, "f"],
+        [1, 1247, 455, 123, 15, 0, "f"],
+        [2, 968, 590, 110, 30, 0, "f"],
+        [1, -15, 590, 255, 0, 0, "c"],
+        [3, 1282, 40, 200, 0, 0, "c"],
+      ],
+    },
+    {
+      name: "Kiwi", color: "#B4D58A",
+      img: sheet("hf_20261117_053958_b5695e60-72da-4b5b-bfb7-a091d528af75.png"),
+      items: [[217, 90, 610, 874], [1204, 257, 619, 601], [250, 1197, 619, 522], [1200, 1186, 633, 650]],
+      bottle: [504, 135, 403],
+      pieces: [
+        [2, 376, 170, 144, -150, 1, "f"],
+        [3, 960, 228, 152, 0, 0, "f"],
+        [1, 303, 460, 168, 0, 0, "f"],
+        [2, 1187, 462, 148, -25, 0, "f"],
+        [2, 946, 606, 150, 10, 1, "f"],
+        [1, -10, 575, 260, 0, 0, "c"],
+        [3, 1285, 30, 200, 0, 0, "c"],
+      ],
+    },
+    {
+      name: "Banana", color: "#F3DA8A",
+      img: sheet("hf_20261117_053958_6cf14029-4bce-4c9a-b9fc-1c5b185082e3.png"),
+      items: [[194, 76, 579, 873], [1205, 228, 596, 597], [230, 1181, 624, 648], [1193, 1182, 646, 659]],
+      bottle: [512, 135, 383],
+      pieces: [
+        [1, 387, 147, 123, 0, 0, "f"],
+        [2, 970, 223, 136, -10, 1, "f"],
+        [3, 298, 483, 132, 15, 0, "f"],
+        [2, 1245, 462, 150, 20, 0, "f"],
+        [3, 950, 582, 130, -12, 0, "f"],
+        [3, 0, 585, 235, 0, 0, "c"],
+        [1, 1280, 30, 190, 0, 0, "c"],
+      ],
+    },
+    {
+      name: "Strawberry", color: "#F2AFC0",
+      img: sheet("hf_20261117_055135_cbfb5a8d-c52b-4358-a6ee-d941c6c42285.png"),
+      items: [[226, 88, 594, 887], [1190, 216, 561, 653], [257, 1168, 604, 662], [1240, 1169, 632, 686]],
+      bottle: [512, 135, 386],
+      pieces: [
+        [1, 372, 142, 128, 0, 0, "f"],
+        [2, 955, 225, 117, 20, 0, "f"],
+        [3, 290, 455, 140, -10, 0, "f"],
+        [3, 1250, 432, 135, 15, 0, "f"],
+        [2, 962, 558, 146, -15, 0, "f"],
+        [1, -10, 555, 245, 0, 0, "c"],
+        [1, 1285, 35, 200, 20, 0, "c"],
+      ],
+    },
+  ];
+
+  // [cx, cy, w, h]
+  const SHADOWS = [[345, 650, 170, 24], [720, 708, 320, 30], [1318, 638, 160, 22], [1045, 760, 150, 22]];
+
+  const LAYERS = ["word", "shadow", "bottle", "fruit", "corner"];
+  const PARALLAX = [0.40, 0.30, 0.15, 0.55, 0.75];
+  const DURATION = 970;
+  const COVER = [
+    [0, 0], [0.031, 0.006], [0.134, 0.012], [0.206, 0.023], [0.278, 0.047], [0.34, 0.07],
+    [0.412, 0.105], [0.485, 0.158], [0.546, 0.246], [0.583, 0.55], [0.62, 0.825], [0.69, 0.9],
+    [0.79, 0.94], [0.85, 0.956], [0.93, 0.975], [1, 1],
+  ];
+
+  /* ---------- Helpers ---------- */
+  const root = document.documentElement;
+  const stage = document.getElementById("stage");
+  const mqMobile = matchMedia("(max-width: 820px), (orientation: portrait)");
+  const mqReduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const U = (v) => `calc(${+v.toFixed(3)} * var(--u))`;
+  const clamp01 = (v) => Math.min(1, Math.max(0, v));
+  const smooth = (k) => k * k * (3 - 2 * k);
+  const easeOutQuad = (k) => 1 - (1 - k) * (1 - k);
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const el = (tag, cls, parent) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+
+  function cover(t) {
+    if (t <= 0) return 0;
+    if (t >= 1) return 1;
+    for (let i = 1; i < COVER.length; i++) {
+      const [t1, c1] = COVER[i];
+      if (t <= t1) {
+        const [t0, c0] = COVER[i - 1];
+        return c0 + (c1 - c0) * smooth((t - t0) / (t1 - t0));
+      }
+    }
+    return 1;
+  }
+
+  function cropTo(node, box, W) {
+    const [bx, by, bw, bh] = box;
+    const s = W / bw;
+    node.style.width = U(W);
+    node.style.height = U(bh * s);
+    node.style.backgroundSize = `${U(2048 * s)} ${U(2048 * s)}`;
+    node.style.backgroundPosition = `${U(-bx * s)} ${U(-by * s)}`;
+  }
+
+  /* ---------- Build slides ---------- */
+  const slides = FLAVOURS.map((f, i) => {
+    const section = el("section", "slide", stage);
+    section.style.backgroundColor = f.color;
+    section.style.setProperty("--img", `url("${f.img}")`);
+    section.setAttribute("aria-roledescription", "slide");
+    section.setAttribute("aria-label", `${f.name} smoothie, ${i + 1} of ${FLAVOURS.length}`);
+
+    const frame = el("div", "frame", section);
+    const layers = LAYERS.map((name) => el("div", `layer l-${name}`, frame));
+    const [wordL, shadowL, bottleL, fruitL, cornerL] = layers;
+
+    const word = el("h2", "word", wordL);
+    word.textContent = f.name;
+
+    SHADOWS.forEach(([cx, cy, w, h]) => {
+      const s = el("div", "shade", shadowL);
+      s.style.left = U(cx - w / 2);
+      s.style.top = U(cy - h / 2);
+      s.style.width = U(w);
+      s.style.height = U(h);
+    });
+
+    const bottle = el("div", "bottle", bottleL);
+    bottle.setAttribute("role", "img");
+    bottle.setAttribute("aria-label", `Blendy ${f.name} smoothie bottle`);
+    bottle.style.left = U(f.bottle[0]);
+    bottle.style.top = U(f.bottle[1]);
+    cropTo(bottle, f.items[0], f.bottle[2]);
+
+    f.pieces.forEach(([item, x, y, w, rot, mirror, layer]) => {
+      const piece = el("div", "piece" + (mirror ? " mirror" : ""), layer === "c" ? cornerL : fruitL);
+      piece.setAttribute("aria-hidden", "true");
+      piece.style.left = U(x);
+      piece.style.top = U(y);
+      const inner = el("div", "pc", piece);
+      cropTo(inner, f.items[item], w);
+      piece.style.width = inner.style.width;
+      piece.style.height = inner.style.height;
+      inner.style.width = inner.style.height = "100%";
+      inner.style.setProperty("--r", `${rot}deg`);
+      inner.style.setProperty("--d", `${rand(3.2, 5.0).toFixed(2)}s`);
+      inner.style.setProperty("--dl", `${(-rand(0, 4)).toFixed(2)}s`);
+    });
+
+    return { section, layers, word, name: f.name, color: f.color };
+  });
+
+  /* ---------- Scale & word layout ---------- */
+  let u = 1;
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+
+  function inkAt100(text) {
+    ctx.font = '700 100px "Poppins"';
+    const m = ctx.measureText(text);
+    return m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
+  }
+
+  function layoutWords() {
+    const vw = innerWidth;
+    const maxW = mqMobile.matches ? Math.min(1440, vw / u) * 0.92 : 1400; // ink width to fit
+    const limit = maxW * (1330 / 1400); // long-word threshold
+    slides.forEach((s) => {
+      const perPx = inkAt100(s.name) / 100; // ink width per px of font size
+      let ls = 0.005;
+      if (perPx * 445 > limit) ls = -0.035;
+      // ink width grows with letter-spacing applied between glyphs
+      const widthPerPx = perPx + (s.name.length - 1) * ls;
+      const F = Math.min(445, maxW / widthPerPx);
+      const baseline = 403.5 + (0.698 * F) / 2;
+      const top = baseline - 0.85 * F;
+      s.word.style.fontSize = U(F);
+      s.word.style.letterSpacing = `${ls}em`;
+      s.word.style.top = U(top);
+      s.fontSize = F;
+    });
+  }
+
+  function layout() {
+    const w = innerWidth, h = innerHeight;
+    const mobile = mqMobile.matches;
+    u = mobile ? Math.min(w / 640, (h - 200) / 620) : Math.min(w / 1440, h / 900);
+    u = Math.max(u, 0.05);
+    root.style.setProperty("--u", `${u}px`);
+    root.style.setProperty("--fy", mobile ? "8px" : "0px");
+    layoutWords();
+  }
+
+  /* ---------- Tabs & underline ---------- */
+  const tabs = [...document.querySelectorAll(".tab")];
+  const underline = document.getElementById("underline");
+
+  function placeUnderline(i, instant) {
+    const t = tabs[i];
+    if (instant) underline.classList.add("instant");
+    underline.style.width = `${t.offsetWidth}px`;
+    underline.style.transform = `translateX(${t.offsetLeft}px)`;
+    if (instant) {
+      underline.getBoundingClientRect();
+      requestAnimationFrame(() => underline.classList.remove("instant"));
+    }
+  }
+
+  function setActive(i, instant) {
+    tabs.forEach((t, j) => {
+      if (j === i) t.setAttribute("aria-current", "true");
+      else t.removeAttribute("aria-current");
+    });
+    placeUnderline(i, instant);
+  }
+
+  /* ---------- Slide state ---------- */
+  let cur = 0;
+  let animating = false;
+  const frameWidth = () => 1440 * u;
+
+  function showOnly(i) {
+    slides.forEach((s, j) => {
+      s.section.classList.toggle("is-current", j === i);
+      s.section.style.visibility = "";
+      s.section.style.zIndex = "";
+      s.section.style.clipPath = "";
+      s.section.setAttribute("aria-hidden", j === i ? "false" : "true");
+      s.layers.forEach((l) => (l.style.transform = ""));
+    });
+    document.querySelector('meta[name="theme-color"]').content = slides[i].color;
+    document.body.style.backgroundColor = slides[i].color;
+  }
+
+  function go(to, dir) {
+    to = (to + slides.length) % slides.length;
+    if (animating || to === cur) return;
+    setActive(to, mqReduce.matches);
+
+    if (mqReduce.matches) {
+      cur = to;
+      showOnly(cur);
+      return;
+    }
+
+    animating = true;
+    const A = slides[cur], B = slides[to];
+    B.section.style.visibility = "visible";
+    B.section.style.zIndex = "1";
+    A.section.style.zIndex = "2";
+
+    const start = performance.now();
+    const step = (now) => {
+      const t = (now - start) / DURATION;
+      const c = cover(t);
+      const FW = frameWidth();
+
+      A.section.style.clipPath = dir > 0 ? `inset(0 ${c * 100}% 0 0)` : `inset(0 0 0 ${c * 100}%)`;
+      const ax = -dir * c * 0.14 * FW;
+      A.layers.forEach((l) => (l.style.transform = `translate3d(${ax}px,0,0)`));
+
+      const k = easeOutQuad(clamp01((t - 0.5) / 0.42));
+      B.layers.forEach((l, i) => {
+        l.style.transform = `translate3d(${dir * (1 - k) * PARALLAX[i] * FW}px,0,0)`;
+      });
+
+      if (t < 1 || k < 1) {
+        requestAnimationFrame(step);
+      } else {
+        cur = to;
+        showOnly(cur);
+        animating = false;
+      }
+    };
+    step(start);
+    requestAnimationFrame(step);
+  }
+
+  const next = () => go(cur + 1, 1);
+  const prev = () => go(cur - 1, -1);
+
+  /* ---------- Controls ---------- */
+  let lastInteract = -Infinity;
+  const touched = () => (lastInteract = performance.now());
+
+  tabs.forEach((t, i) =>
+    t.addEventListener("click", () => {
+      touched();
+      if (i !== cur) go(i, i > cur ? 1 : -1);
+    })
+  );
+  document.getElementById("next").addEventListener("click", () => { touched(); next(); });
+  document.getElementById("prev").addEventListener("click", () => { touched(); prev(); });
+  document.querySelectorAll('.ui a[href="#"]').forEach((a) => a.addEventListener("click", (e) => e.preventDefault()));
+
+  addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") { touched(); next(); }
+    else if (e.key === "ArrowLeft") { touched(); prev(); }
+  });
+
+  let down = null;
+  stage.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY }; });
+  addEventListener("pointerup", (e) => {
+    if (!down) return;
+    const dx = e.clientX - down.x, dy = e.clientY - down.y;
+    down = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+      touched();
+      dx < 0 ? next() : prev();
+    }
+  });
+  addEventListener("pointercancel", () => (down = null));
+
+  setInterval(() => {
+    if (document.visibilityState !== "visible") return;
+    if (performance.now() - lastInteract < 6000) return;
+    next();
+  }, 2600);
+
+  /* ---------- Resize ---------- */
+  let rz = 0;
+  addEventListener("resize", () => {
+    cancelAnimationFrame(rz);
+    rz = requestAnimationFrame(() => { layout(); placeUnderline(cur, true); });
+  });
+  mqMobile.addEventListener("change", () => { layout(); placeUnderline(cur, true); });
+
+  /* ---------- Opening sequence ---------- */
+  layout();
+  showOnly(0);
+  setActive(0, true);
+
+  let revealed = false;
+  const reveals = [];
+
+  function reveal() {
+    if (revealed) return;
+    revealed = true;
+    layout();
+    placeUnderline(cur, true);
+
+    if (mqReduce.matches) {
+      root.classList.remove("pre");
+      return;
+    }
+
+    const opts = { duration: 900, easing: "cubic-bezier(0.22, 0.8, 0.3, 1)", fill: "backwards" };
+    const FW = frameWidth();
+    slides[0].layers.forEach((l, i) => {
+      reveals.push(l.animate(
+        [{ transform: `translate3d(${PARALLAX[i] * FW}px,0,0)` }, { transform: "translate3d(0,0,0)" }],
+        opts
+      ));
+    });
+
+    const ui = [
+      [".logo", 250], [".tabs", 330], [".account", 410],
+      ["#prev", 490], [".shop", 570], ["#next", 650],
+    ];
+    ui.forEach(([sel, delay]) => {
+      reveals.push(document.querySelector(sel).animate(
+        [{ opacity: 0, translate: "0 14px" }, { opacity: 1, translate: "0 0" }],
+        { duration: 1000, delay, easing: "cubic-bezier(0.22, 0.8, 0.3, 1)", fill: "backwards" }
+      ));
+    });
+    root.classList.remove("pre");
+  }
+
+  if (document.fonts && document.fonts.ready) {
+    Promise.all([document.fonts.load('700 100px "Poppins"'), document.fonts.ready]).then(reveal, reveal);
+  } else {
+    reveal();
+  }
+
+  // Failsafe: finish anything still pending and drop the hidden state.
+  setTimeout(() => {
+    if (!revealed) reveal();
+    reveals.forEach((a) => { try { a.finish(); } catch (_) {} });
+    root.classList.remove("pre");
+  }, 3000);
+})();
+</script>
+</body>
+</html>

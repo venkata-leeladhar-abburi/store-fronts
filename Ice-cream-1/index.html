@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gelato Lab · Artisan Gelato</title>
+<meta name="description" content="Gelato Lab: artisan gelato, five flavours on a marble lazy-susan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.higgs.ai" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Archivo:wght@500;600;700&display=swap">
+<style>
+  :root {
+    --u: 1px;
+    --hs: 900;
+    --copyTop: 0;
+    --titleTop: 0;
+    --bg: #9C8FD0;
+    --ink: #34284A;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: #9C8FD0;
+    font-family: "Archivo", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .hero {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity .6s ease;
+  }
+  .hero.ready { opacity: 1; }
+
+  /* ---------- background layers ---------- */
+  .waves {
+    position: absolute;
+    inset: 0;
+    opacity: .5;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='28' viewBox='0 0 120 28'%3E%3Cpath d='M0 14 C 15 4, 30 4, 45 14 S 75 24, 90 14 S 112 6, 120 14' fill='none' stroke='rgba(30,20,50,0.16)' stroke-width='1.1'/%3E%3C/svg%3E");
+    background-size: calc(120 * var(--u)) calc(28 * var(--u));
+  }
+
+  .vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse 75% 70% at 50% 45%, transparent 55%, rgba(20,10,40,.22) 100%);
+  }
+
+  /* ---------- stage ---------- */
+  .stage {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(1440 * var(--u));
+    height: calc(900 * var(--u));
+    transform: translate(-50%, -50%);
+  }
+  body.portrait .stage {
+    width: calc(390 * var(--u));
+    height: calc(var(--hs) * var(--u));
+  }
+
+  .ring, .ring-shadow {
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .ring-shadow { z-index: 1; }
+  .ring {
+    z-index: 2;
+    background-repeat: no-repeat;
+    will-change: transform;
+  }
+
+  .coupe, .coupe-shadow {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 50% 50%;
+    will-change: transform;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  .coupe { display: block; }
+  .coupe-shadow {
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(25,12,45,.30) 0%, rgba(25,12,45,.14) 48%, transparent 70%);
+  }
+
+  .prop {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 6;
+    background-repeat: no-repeat;
+    transform-origin: 50% 50%;
+    filter: drop-shadow(0 calc(6 * var(--u)) calc(8 * var(--u)) rgba(25,12,45,.22));
+    pointer-events: none;
+  }
+
+  /* ---------- copy ---------- */
+  .title {
+    position: absolute;
+    margin: 0;
+    left: calc(190 * var(--u));
+    top: calc(632 * var(--u));
+    z-index: 3;
+    font-family: "Dela Gothic One", "Archivo", system-ui, sans-serif;
+    font-weight: 400;
+    font-size: 100px;
+    line-height: 1;
+    letter-spacing: -.01em;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+
+  .eyebrow {
+    position: absolute;
+    left: calc(158 * var(--u));
+    top: calc(455 * var(--u));
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    gap: calc(18 * var(--u));
+    font-weight: 600;
+    font-size: max(9px, calc(15 * var(--u)));
+    line-height: 1;
+    letter-spacing: .42em;
+    color: var(--ink);
+  }
+  .eyebrow::before, .eyebrow::after {
+    content: "";
+    flex: none;
+    width: calc(64 * var(--u));
+    height: calc(1.5 * var(--u));
+    background: currentColor;
+  }
+  .eyebrow::after { margin-left: calc(-6 * var(--u)); }
+
+  .flavour {
+    position: absolute;
+    margin: 0;
+    left: calc(190 * var(--u));
+    top: calc(497 * var(--u));
+    z-index: 6;
+    font-weight: 700;
+    font-size: max(11px, calc(21 * var(--u)));
+    line-height: 1.28;
+    letter-spacing: .2em;
+    color: var(--ink);
+    will-change: transform, opacity;
+  }
+
+  .buy {
+    position: absolute;
+    left: calc(190 * var(--u));
+    top: calc(572 * var(--u));
+    z-index: 6;
+    width: calc(156 * var(--u));
+    height: calc(50 * var(--u));
+    padding: 0 0 0 .2em;
+    border: calc(2 * var(--u)) solid var(--ink);
+    border-radius: calc(8 * var(--u));
+    background: transparent;
+    color: var(--ink);
+    font-family: "Archivo", system-ui, sans-serif;
+    font-weight: 600;
+    font-size: max(9px, calc(14 * var(--u)));
+    letter-spacing: .2em;
+    cursor: pointer;
+    transition: background-color .25s ease, color .25s ease;
+  }
+  .buy:hover { background: var(--ink); color: var(--bg); }
+  .buy:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+  /* ---------- nav ---------- */
+  .nav-btn {
+    position: absolute;
+    top: calc(26 * var(--u));
+    z-index: 20;
+    width: calc(60 * var(--u));
+    height: calc(60 * var(--u));
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border: calc(1.5 * var(--u)) solid color-mix(in srgb, #fff 55%, transparent);
+    border-radius: calc(14 * var(--u));
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+    transition: background-color .25s ease;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,.14); }
+  .nav-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .nav-btn svg {
+    width: calc(24 * var(--u));
+    height: calc(24 * var(--u));
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .nav-menu { left: calc(40 * var(--u)); }
+  .nav-cart { right: calc(40 * var(--u)); }
+
+  /* ---------- portrait ---------- */
+  body.portrait .nav-btn {
+    top: calc(18 * var(--u));
+    width: calc(48 * var(--u));
+    height: calc(48 * var(--u));
+    border-radius: calc(12 * var(--u));
+  }
+  body.portrait .nav-btn svg { width: calc(21 * var(--u)); height: calc(21 * var(--u)); }
+  body.portrait .nav-menu { left: calc(18 * var(--u)); }
+  body.portrait .nav-cart { right: calc(18 * var(--u)); }
+
+  body.portrait .eyebrow {
+    left: 0;
+    right: 0;
+    justify-content: center;
+    top: calc(var(--copyTop) * var(--u));
+    font-size: max(9px, calc(12 * var(--u)));
+    gap: calc(12 * var(--u));
+  }
+  body.portrait .eyebrow::before,
+  body.portrait .eyebrow::after { width: calc(40 * var(--u)); }
+  body.portrait .eyebrow::after { margin-left: calc(-5 * var(--u)); }
+
+  body.portrait .flavour {
+    left: 0;
+    right: 0;
+    padding-left: .2em; /* balances the trailing tracking */
+    text-align: center;
+    top: calc((var(--copyTop) + 30) * var(--u));
+    font-size: max(11px, calc(17 * var(--u)));
+  }
+
+  body.portrait .buy {
+    left: calc(125 * var(--u));
+    top: calc((var(--copyTop) + 92) * var(--u));
+    width: calc(140 * var(--u));
+    height: calc(46 * var(--u));
+    font-size: max(9px, calc(13 * var(--u)));
+  }
+
+  body.portrait .title {
+    left: calc(20 * var(--u));
+    top: calc(var(--titleTop) * var(--u));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main class="hero" id="hero" aria-label="Gelato Lab">
+  <div class="waves"></div>
+
+  <div class="stage" id="stage">
+    <div class="ring-shadow" id="ringShadow"></div>
+    <div class="ring" id="ring"></div>
+    <h1 class="title" id="title">GELATO LAB</h1>
+    <!-- script appends: 5 × (div.coupe-shadow + img.coupe), then 5 × div.prop -->
+    <div class="eyebrow" id="eyebrow">ARTISAN</div>
+    <p class="flavour" id="flavour" aria-live="polite">BERRY /<br>ROSE</p>
+    <button class="buy" type="button">BUY NOW</button>
+  </div>
+
+  <div class="vignette"></div>
+
+  <button class="nav-btn nav-menu" type="button" aria-label="Open menu">
+    <svg viewBox="0 0 24 24" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <button class="nav-btn nav-cart" type="button" aria-label="Cart">
+    <svg viewBox="0 0 24 24" stroke-width="1.7" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h7.9a1.6 1.6 0 0 0 1.6-1.2L20 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>
+  </button>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ---------------- assets ---------------- */
+  const COUPES = [
+    'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261123_062631_ec34a231-9141-457a-afd9-637effe7ec03.png&w=1400&q=90',
+    'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261123_062744_ac87ceec-2040-4078-80fd-6b6bf016f675.png&w=1400&q=90',
+    'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261123_062753_b99d867d-9f15-4cde-a4b0-08e68fe96931.png&w=1400&q=90',
+    'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261123_062803_7758f16c-7b82-4eb3-9c3e-aca45f2feda3.png&w=1400&q=90',
+    'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261123_062812_b00d1221-9fcc-425e-9c6e-a51ed94ea059.png&w=1400&q=90',
+  ];
+  const PROPS_URL = 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261123_061331_a11a52ac-d35b-4489-afdc-0e3d97464d02.png&w=1024&q=90';
+  const RING_URL = 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261123_061250_28696685-24a2-408e-8365-47c9b892d5cc.png&w=1024&q=90';
+
+  const COUPE_FILL = 0.985;
+
+  // Props sheet (1024 × 688): [x, y, w, h] in sheet pixels
+  const SHEET_W = 1024, SHEET_H = 688;
+  const BOX = {
+    cone:   [100,  63, 249, 276],
+    rasp:   [405, 214, 137, 132],
+    blue:   [691, 130, 186, 160],
+    spoonL: [127, 381, 234, 211],
+    spoonR: [658, 380, 233, 218],
+  };
+  const PROP_KEYS = ['cone', 'rasp', 'blue', 'spoonL', 'spoonR'];
+
+  // Marble ring image geometry (1024 × 1024)
+  const RING_IMG = 1024, RING_CX = 507.5, RING_CY = 502.5, RING_RO = 462.5, RING_RI = 354;
+  const BAND = (RING_RO + RING_RI) / 2 / RING_RO; // 0.8827
+
+  /* ---------------- flavours ---------------- */
+  const FLAVOURS = [
+    { name: 'BERRY /<br>ROSE',         bg: '#9C8FD0', ink: '#34284A' }, // periwinkle
+    { name: 'PISTACHIO /<br>CREAM',    bg: '#E8A0B4', ink: '#4A1F33' }, // rose
+    { name: 'MANGO /<br>PASSION',      bg: '#F5D4BA', ink: '#5A3216' }, // peach
+    { name: 'DARK CHOC /<br>HAZELNUT', bg: '#C49A9A', ink: '#3B2222' }, // dusty mauve
+    { name: 'BLUEBERRY /<br>LAVENDER', bg: '#EBD98A', ink: '#2D2F63' }, // lemon cream
+  ];
+  const N = FLAVOURS.length;
+  const STEP = 360 / N;
+  const hexRGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  FLAVOURS.forEach(f => { f.bgRGB = hexRGB(f.bg); f.inkRGB = hexRGB(f.ink); });
+  const mix = (a, b, t) =>
+    `rgb(${Math.round(a[0] + (b[0] - a[0]) * t)},${Math.round(a[1] + (b[1] - a[1]) * t)},${Math.round(a[2] + (b[2] - a[2]) * t)})`;
+
+  /* ---------------- timing ---------------- */
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const HOLD = reduceMotion ? 3000 : 1400;
+  const TURN = reduceMotion ? 1 : 500;
+
+  // cubic-bezier(x1, y1, x2, y2), solved numerically
+  function bezier(x1, y1, x2, y2) {
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+    const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const sx = t => ((ax * t + bx) * t + cx) * t;
+    const sy = t => ((ay * t + by) * t + cy) * t;
+    const dsx = t => (3 * ax * t + 2 * bx) * t + cx;
+    return x => {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      let t = x;
+      for (let i = 0; i < 8; i++) {
+        const err = sx(t) - x;
+        if (Math.abs(err) < 1e-7) return sy(t);
+        const d = dsx(t);
+        if (Math.abs(d) < 1e-6) break;
+        t -= err / d;
+      }
+      // Fallback: bisection
+      let lo = 0, hi = 1;
+      t = x;
+      for (let i = 0; i < 40; i++) {
+        const v = sx(t);
+        if (Math.abs(v - x) < 1e-7) break;
+        if (v < x) lo = t; else hi = t;
+        t = (lo + hi) / 2;
+      }
+      return sy(t);
+    };
+  }
+  const ease = bezier(0.42, 0, 0.58, 1);
+
+  /* ---------------- DOM ---------------- */
+  const root = document.documentElement;
+  const body = document.body;
+  const hero = document.getElementById('hero');
+  const stage = document.getElementById('stage');
+  const ring = document.getElementById('ring');
+  const ringShadow = document.getElementById('ringShadow');
+  const title = document.getElementById('title');
+  const eyebrow = document.getElementById('eyebrow');
+  const flavourEl = document.getElementById('flavour');
+
+  const bowls = [];
+  const shadows = [];
+  const props = {};
+
+  /* ---------------- layout state ---------------- */
+  let u = 1, portrait = false, sw = 1440, sh = 900;
+  let G = { R: 430, big: 470, small: 292 };
+  let cx = 720, cy = -12, D = 0, bowlY = 418;
+  let shownName = 0;
+  let dirty = true;
+  let currentP = 0;
+
+  function build(coupeImgs) {
+    coupeImgs.forEach((img, i) => {
+      const shadowEl = document.createElement('div');
+      shadowEl.className = 'coupe-shadow';
+      img.className = 'coupe';
+      img.alt = '';
+      img.draggable = false;
+      img.setAttribute('aria-hidden', 'true');
+      stage.insertBefore(shadowEl, eyebrow);
+      stage.insertBefore(img, eyebrow);
+      shadows[i] = shadowEl;
+      bowls[i] = img;
+    });
+    PROP_KEYS.forEach(key => {
+      const el = document.createElement('div');
+      el.className = 'prop prop-' + key;
+      el.setAttribute('aria-hidden', 'true');
+      el.style.backgroundImage = `url("${PROPS_URL}")`;
+      stage.insertBefore(el, eyebrow);
+      props[key] = el;
+    });
+    ring.style.backgroundImage = `url("${RING_URL}")`;
+  }
+
+  function placeProp(key, spec) {
+    const el = props[key];
+    if (!el) return;
+    const [x, y, w, rot] = spec;
+    const [bx, by, bw, bh] = BOX[key];
+    const s = w / bw;
+    el.style.width = `${w * u}px`;
+    el.style.height = `${bh * s * u}px`;
+    el.style.backgroundSize = `${SHEET_W * s * u}px ${SHEET_H * s * u}px`;
+    el.style.backgroundPosition = `${-bx * s * u}px ${-by * s * u}px`;
+    el.style.transform = `translate(${x * u}px, ${y * u}px)` + (rot ? ` rotate(${rot}deg)` : '');
+  }
+
+  function layout() {
+    const W = window.innerWidth, H = window.innerHeight;
+    portrait = W / H < 0.9;
+    body.classList.toggle('portrait', portrait);
+
+    let copyTop = 0, titleTop = 0;
+
+    if (portrait) {
+      u = Math.min(W / 390, H / 760);
+      sw = 390;
+      sh = H / u;
+      G = { R: 222, big: 262, small: 158 };
+      const stackH = G.big + 22 + 138 + 20 + 50;
+      const top = 82;
+      const avail = sh - 70 - top;
+      bowlY = top + Math.max(0, (avail - stackH) * 0.45) + G.big / 2;
+      copyTop = bowlY + G.big / 2 + 22;
+      titleTop = copyTop + 158;
+    } else {
+      u = H < 560 ? Math.min(W / 1440, H / 770) : Math.min(W / 1440, H / 900);
+      sw = 1440;
+      sh = 900;
+      G = { R: 430, big: 470, small: 292 };
+      bowlY = 418;
+    }
+
+    root.style.setProperty('--u', `${u}px`);
+    root.style.setProperty('--hs', String(sh));
+    root.style.setProperty('--copyTop', String(copyTop));
+    root.style.setProperty('--titleTop', String(titleTop));
+
+    cx = sw / 2;
+    cy = bowlY - G.R;
+
+    // Ring
+    D = 2 * G.R / BAND;
+    const k = D / (2 * RING_RO);
+    const ri = D / 2 * (RING_RI / RING_RO) * u;
+    const ro = D / 2 * u;
+    for (const el of [ring, ringShadow]) {
+      el.style.width = `${D * u}px`;
+      el.style.height = `${D * u}px`;
+    }
+    ring.style.backgroundSize = `${RING_IMG * k * u}px ${RING_IMG * k * u}px`;
+    ring.style.backgroundPosition = `${(D / 2 - RING_CX * k) * u}px ${(D / 2 - RING_CY * k) * u}px`;
+    const mask = `radial-gradient(circle closest-side, transparent ${ri - 1}px, #000 ${ri + 0.5}px, #000 ${ro - 1.5}px, transparent ${ro}px)`;
+    ring.style.webkitMaskImage = mask;
+    ring.style.maskImage = mask;
+    ringShadow.style.background =
+      `radial-gradient(circle closest-side, transparent ${ri - 10 * u}px, rgba(25,12,45,.16) ${ri + 6 * u}px, rgba(25,12,45,.16) ${ro - 4 * u}px, transparent ${ro + 14 * u}px)`;
+    ringShadow.style.transform = `translate(${(cx - D / 2) * u}px, ${(cy - D / 2 + 10) * u}px)`;
+
+    // Bowls
+    const size = G.big / COUPE_FILL;
+    const sd = 1.12 * G.big;
+    bowls.forEach(img => { img.style.width = img.style.height = `${size * u}px`; });
+    shadows.forEach(el => { el.style.width = el.style.height = `${sd * u}px`; });
+
+    // Props
+    if (portrait) {
+      const c = bowlY;
+      const t = Math.max(titleTop, sh - 170);
+      placeProp('cone',   [-50, c + 150, 104, -14]);
+      placeProp('rasp',   [-26, c + 250,  70,   0]);
+      placeProp('blue',   [312, c + 170,  96,   0]);
+      placeProp('spoonL', [-44, t + 62,  150,   0]);
+      placeProp('spoonR', [284, t + 62,  150,   0]);
+    } else {
+      placeProp('cone',   [ -34, 168, 190, -14]);
+      placeProp('rasp',   [  34, 340, 118,   0]);
+      placeProp('blue',   [1238, 360, 168,   0]);
+      placeProp('spoonL', [  86, 760, 210,   0]);
+      placeProp('spoonR', [1146, 760, 210,   0]);
+    }
+
+    // Title fit: exactly 1062u (desktop) / 350u (portrait) wide
+    const target = portrait ? 350 : 1062;
+    title.style.fontSize = '100px';
+    const measured = title.getBoundingClientRect().width;
+    if (measured > 0) title.style.fontSize = `${100 * (target * u) / measured}px`;
+
+    dirty = true;
+    render(currentP);
+  }
+
+  function render(p) {
+    const k = Math.floor(p);
+    const t = p - k;
+    const a = FLAVOURS[((k % N) + N) % N];
+    const b = FLAVOURS[(((k + 1) % N) + N) % N];
+
+    // Colours
+    const bg = mix(a.bgRGB, b.bgRGB, t);
+    body.style.background = bg;
+    root.style.setProperty('--bg', bg);
+    root.style.setProperty('--ink', mix(a.inkRGB, b.inkRGB, t));
+
+    // Flavour name: old fades up and out, new fades in from below
+    let idx, op, ty;
+    if (t < 0.5) {
+      idx = ((k % N) + N) % N;
+      op = 1 - 2 * t;
+      ty = -2 * t * 8;
+    } else {
+      idx = (((k + 1) % N) + N) % N;
+      op = 1 - 2 * (1 - t);
+      ty = 2 * (1 - t) * 8;
+    }
+    if (idx !== shownName) {
+      flavourEl.innerHTML = FLAVOURS[idx].name;
+      shownName = idx;
+    }
+    flavourEl.style.opacity = op.toFixed(4);
+    flavourEl.style.transform = `translateY(${ty * u}px)`;
+
+    // Ring turns with the bowls
+    ring.style.transform = `translate(${(cx - D / 2) * u}px, ${(cy - D / 2) * u}px) rotate(${p * STEP}deg)`;
+
+    // Bowls
+    const size = G.big / COUPE_FILL;
+    const sd = 1.12 * G.big;
+    const ratio = G.small / G.big;
+    for (let i = 0; i < bowls.length; i++) {
+      let diff = (((i - p) % N) + N) % N;
+      if (diff >= N / 2) diff -= N;
+      const ang = (90 - diff * STEP) * Math.PI / 180;
+      const x = cx + G.R * Math.cos(ang);
+      const y = cy + G.R * Math.sin(ang);
+      const ad = Math.abs(diff);
+      const scale = ad <= 1 ? 1 + (ratio - 1) * ad : ratio - (ad - 1) * 0.08;
+      const rot = (p - i) * STEP;
+      const z = 4 + Math.round(100 - ad * 20);
+
+      const img = bowls[i];
+      img.style.zIndex = z;
+      img.style.transform =
+        `translate(${(x - size / 2) * u}px, ${(y - size / 2) * u}px) scale(${scale}) rotate(${rot}deg)`;
+
+      const s = shadows[i];
+      s.style.zIndex = z - 1;
+      s.style.transform =
+        `translate(${(x - sd / 2) * u}px, ${(y - sd / 2 + 0.05 * G.big * scale) * u}px) scale(${scale})`;
+    }
+  }
+
+  /* ---------------- loop ---------------- */
+  let step = 0, phaseStart = 0, lastFrame = 0, lastP = -1;
+
+  function tick(now) {
+    if (lastFrame && now - lastFrame > 250) phaseStart += now - lastFrame; // resume from a hold after a background tab
+    lastFrame = now;
+
+    const e = now - phaseStart;
+    let p;
+    if (e < HOLD) {
+      p = step;
+    } else if (e < HOLD + TURN) {
+      p = step + ease((e - HOLD) / TURN);
+    } else {
+      step = (step + 1) % N;
+      phaseStart += HOLD + TURN;
+      p = step;
+    }
+
+    currentP = p;
+    if (p !== lastP || dirty) {
+      render(p);
+      lastP = p;
+      dirty = false;
+    }
+    requestAnimationFrame(tick);
+  }
+
+  /* ---------------- loading ---------------- */
+  const loadImg = src => new Promise(resolve => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.decoding = 'async';
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(img);
+    img.src = src;
+  });
+
+  const fontsReady = (document.fonts && document.fonts.ready
+    ? document.fonts.ready.then(() => Promise.all([
+        document.fonts.load('400 100px "Dela Gothic One"'),
+        document.fonts.load('600 16px "Archivo"'),
+        document.fonts.load('700 16px "Archivo"'),
+      ]))
+    : Promise.resolve()).catch(() => {});
+
+  const assets = Promise.all([
+    Promise.all(COUPES.map(loadImg)),
+    loadImg(RING_URL),
+    loadImg(PROPS_URL),
+    fontsReady,
+  ]);
+
+  // Never leave the page blank if a request hangs
+  const timeout = new Promise(resolve => setTimeout(resolve, 10000, null));
+
+  let started = false;
+  Promise.race([assets, timeout]).then(result => {
+    if (started) return;
+    started = true;
+    const coupeImgs = result ? result[0] : COUPES.map(src => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.src = src;
+      return img;
+    });
+    build(coupeImgs);
+    layout();
+    hero.classList.add('ready');
+    requestAnimationFrame(now => {
+      phaseStart = now;
+      lastFrame = now;
+      tick(now);
+    });
+  });
+
+  let resizeQueued = false;
+  window.addEventListener('resize', () => {
+    if (resizeQueued) return;
+    resizeQueued = true;
+    requestAnimationFrame(() => {
+      resizeQueued = false;
+      layout();
+    });
+  });
+})();
+</script>
+</body>
+</html>
